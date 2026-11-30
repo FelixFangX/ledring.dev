@@ -5,8 +5,15 @@
     <link>https://ledring.dev/notes/</link>
     <description>Field notes from building with agents. What survives, what breaks, what I would change.</description>
     <language>en</language>
-    <lastBuildDate>Tue, 03 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 30 Nov 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://ledring.dev/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Harness notes — Part 2: Pick a taste, not a palette</title>
+      <link>https://ledring.dev/notes/harness-notes-part-2/</link>
+      <guid isPermaLink="true">https://ledring.dev/notes/harness-notes-part-2/</guid>
+      <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
+      <description>Why vague style adjectives fail coding agents, and how a named taste plus a deterministic check loop fixes maps and dashboards.</description>
+    </item>
     <item>
       <title>Harness notes — Part 1</title>
       <link>https://ledring.dev/notes/harness-notes-part-1/</link>

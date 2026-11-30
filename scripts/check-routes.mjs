@@ -63,7 +63,7 @@ const sitemap = readFileSync('public/sitemap.xml', 'utf8');
 assert.match(sitemap, /<urlset\s[^>]*xmlns:xhtml="http:\/\/www.w3.org\/1999\/xhtml"[^>]*>/);
 assert(sitemap.trim().endsWith('</urlset>'));
 const urls = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(m => m[1]);
-const sitemapPaths = ['', 'tools/', 'projects/', 'notes/', 'notes/harness-notes-part-1/'];
+const sitemapPaths = ['', 'tools/', 'projects/', 'notes/', 'notes/harness-notes-part-1/', 'notes/harness-notes-part-2/'];
 assert.equal(urls.length, sitemapPaths.length);
 for (const path of sitemapPaths) {
   const url = 'https://ledring.dev/'+path;
@@ -106,11 +106,13 @@ const rss = readFileSync('public/rss.xml', 'utf8');
 assert(rss.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
 assert(rss.includes('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">'));
 assert(rss.includes('<atom:link href="https://ledring.dev/rss.xml" rel="self" type="application/rss+xml"/>'));
+assert(rss.includes('<link>https://ledring.dev/notes/harness-notes-part-2/</link>'));
+assert(rss.includes('<pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>'));
 assert(rss.includes('<link>https://ledring.dev/notes/harness-notes-part-1/</link>'));
 assert(rss.includes('<pubDate>Tue, 03 Nov 2026 00:00:00 GMT</pubDate>'));
 assert(rss.trim().endsWith('</rss>'));
 const rssLink = '<link rel="alternate" type="application/rss+xml" title="ledring.dev notes" href="/rss.xml">';
-for (const page of ['public/index.html', 'public/notes/index.html']) {
+for (const page of ['public/index.html', 'public/notes/index.html', 'public/notes/harness-notes-part-1/index.html', 'public/notes/harness-notes-part-2/index.html']) {
   assert(readFileSync(page, 'utf8').includes(rssLink), `${page}: missing RSS link`);
 }
 for (const method of ['GET', 'HEAD']) {
