@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Harness notes — Part 2: Pick a taste, not a palette · Felix Fang</title>
+<meta name="description" content="Why vague style adjectives fail coding agents, and how a named taste plus a deterministic check loop fixes maps and dashboards.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ebe7df">
+<script>(function(){var t="light";try{t=localStorage.getItem("theme")||"light"}catch(e){}if(t!=="dark")t="light";document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==="dark"?"#131211":"#ebe7df"})()</script>
+<link rel="canonical" href="https://ledring.dev/notes/harness-notes-part-2/">
+<link rel="alternate" hreflang="en" href="https://ledring.dev/notes/harness-notes-part-2/?lang=en">
+<link rel="alternate" hreflang="zh-CN" href="https://ledring.dev/notes/harness-notes-part-2/?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://ledring.dev/notes/harness-notes-part-2/">
+<link rel="alternate" type="application/rss+xml" title="ledring.dev notes" href="/rss.xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ledring.dev/notes/harness-notes-part-2/">
+<meta property="og:title" content="Harness notes — Part 2: Pick a taste, not a palette · Felix Fang">
+<meta property="og:description" content="Why vague style adjectives fail coding agents, and how a named taste plus a deterministic check loop fixes maps and dashboards.">
+<meta property="og:image" content="https://ledring.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@ColeFangX">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='5.5' fill='none' stroke='%2323406a' stroke-width='3' stroke-dasharray='.7 .5'/></svg>">
+<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Instrument Serif";src:url(/fonts/instrument-serif-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"JetBrains Mono";font-weight:500;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");font-display:swap}
+:root{
+  /* Bone paper, warm graphite ink, one ink-blue accent (LEDRING's "calm" light), chrome for highlights. */
+  --bg:#ebe7df;--ink:#1d1b18;--dim:#5b564e;--rule:#d2ccc1;--soft:#e2ddd3;--acc:#23406a;--acc-2:#3d5f8f;--chrome:#9aa3b0;--grain:.09;
+  --glow:rgba(35,64,106,.10);
+  --serif:"Instrument Serif","Songti SC","Noto Serif CJK SC","Source Han Serif SC",STSong,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;
+  --pl:max(clamp(1.25rem,3.2vw,4rem),env(safe-area-inset-left));
+  --pr:max(clamp(1.25rem,3.2vw,4rem),env(safe-area-inset-right));
+  --ease:cubic-bezier(.16,.84,.24,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  color-scheme:light;
+}
+:root[data-theme=dark]{--bg:#0b0b0b;--ink:#ebe5d9;--dim:#9c958a;--rule:#2a2724;--soft:#1b1a18;--acc:#8fb3e6;--acc-2:#5f86c0;--chrome:#c3cad4;--grain:.07;--glow:rgba(143,179,230,.10);color-scheme:dark}
+
+:root{--wallbg:#efe3df;--wallink:#a3241c}[data-theme=dark]{--wallbg:#170c0b;--wallink:#e5534b}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:clamp(15px,.66rem + .45vmin + .08vw,22px);background:var(--bg)}
+.wrap{width:min(100%,180rem);margin:0 auto;padding-left:var(--pl);padding-right:var(--pr)}
+.m{font:500 .75rem/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+:lang(zh) .m{letter-spacing:.16em}
+::selection{background:var(--acc);color:var(--bg)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:2px}
+.skip{position:absolute;left:-999px;z-index:9}.skip:focus{left:1rem;top:1rem;background:var(--bg);padding:.6rem .9rem}
+.bar{position:fixed;inset:0 0 auto;z-index:10;padding-top:env(safe-area-inset-top);pointer-events:none}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;height:4.25rem}
+.bar a,.bar button{pointer-events:auto}
+.mark{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;text-decoration:none}
+.tools{display:flex;gap:.5rem}
+.tools button{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 .8rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:500 .75rem/1 var(--mono);letter-spacing:.06em;cursor:pointer;transition:border-color .3s,background-color .5s}
+#theme{display:inline-flex;gap:.5rem;padding:0 .9rem 0 .7rem}
+#theme svg{transition:transform .7s var(--ease)}
+[data-theme=dark] #theme svg{transform:rotate(180deg)}
+.btn{display:inline-flex;align-items:center;gap:.9rem;min-height:52px;padding:0 1.5rem 0 1.25rem;border-radius:999px;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 88%,#fff),var(--ink));box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 10px 30px -12px var(--acc);color:var(--bg);text-decoration:none;font:500 .8125rem/1 var(--mono);letter-spacing:.06em;transition:background-color .35s,color .35s}
+.btn .led{width:2px;height:.9rem;border-radius:2px;background:var(--acc);box-shadow:0 0 .6rem var(--acc);transition:transform .4s var(--ease)}
+[data-theme=dark] .btn{background:linear-gradient(180deg,#f4efe6,#d9d2c5);color:#151413;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 -1px 0 rgba(0,0,0,.15) inset,0 0 0 1px rgba(143,179,230,.25),0 8px 24px -8px rgba(120,165,235,.45),0 24px 60px -20px rgba(120,165,235,.35)}
+[data-theme=dark] .btn .led{box-shadow:0 0 .5rem #8fb3e6,0 0 1.2rem rgba(143,179,230,.6)}
+.btn.btn-ink{position:relative;isolation:isolate;overflow:hidden;min-width:44px;background:linear-gradient(180deg,#1f1e1c 0%,#141414 55%,#0f0f0f 100%);color:#f3efe7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.25),0 10px 24px -14px rgba(0,0,0,.55);transition:transform 120ms var(--ease),box-shadow 120ms var(--ease),filter 120ms var(--ease)}
+.btn.btn-ink::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.btn.btn-ink>span{position:relative;z-index:1}
+.btn.btn-ink .led{background:#8fb3e6;box-shadow:0 0 .5rem rgba(143,179,230,.6)}
+[data-theme=dark] .btn.btn-ink{background:linear-gradient(180deg,#232220 0%,#1c1c1a 55%,#181817 100%);color:#f3efe7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.6),0 10px 24px -14px rgba(0,0,0,.65)}
+.btn.btn-ink:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.btn.btn-ink:active,[data-theme=dark] .btn.btn-ink:active{transform:translateY(0) scale(.98);filter:brightness(.95);box-shadow:inset 0 1px 2px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.25),0 10px 24px -14px rgba(0,0,0,.55);transition-duration:100ms}
+.wl a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.35em;font:500 .75rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.wl{display:flex;gap:1.2rem}
+.links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem 2rem;margin-top:clamp(2rem,6vh,4rem);border-top:1px solid var(--rule);padding:1rem 0 max(1.4rem,env(safe-area-inset-bottom))}
+.links nav{display:flex;flex-wrap:wrap;gap:0 2rem}
+.links a,.links span{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;color:var(--dim);text-decoration:none}
+[data-theme=dark] .tools button{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border-color:rgba(255,255,255,.1);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:1rem/1.5 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit}
+body::after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;opacity:var(--grain);mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}[data-theme=dark] body::after{mix-blend-mode:overlay}
+.bar{background:var(--bg)}.mark .tl-ring{width:22px;height:22px}.tl-ring{display:inline-block;flex:none;width:14px;height:14px;border-radius:50%;background:repeating-conic-gradient(var(--acc) 0 4deg,transparent 4deg 7.5deg);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0)}
+main{padding-top:calc(8rem + env(safe-area-inset-top))}.tl-intro{padding-bottom:3rem}.tl-labels{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;color:var(--dim)}.lab{margin:0}.tl-check{font-size:max(.6875rem,11px)}h1,h2{font-synthesis:none;font-weight:400;font-family:var(--serif)}h1{font-size:clamp(2.5rem,1.6rem + 3.6vw,4.5rem);line-height:1;letter-spacing:-.01em;text-wrap:balance;max-width:16ch;margin:2rem 0 1.5rem}.dim,.tl-lead{color:var(--dim)}.tl-lead{max-width:34rem;margin:0;font-size:1.0625rem}
+.tl-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1rem,2vw,2.5rem);padding:0;margin:0;list-style:none}.tl-grid>li{min-width:0;display:flex;animation:arrive 240ms var(--ease) both}.tl-grid>li:nth-child(2){animation-delay:30ms}.tl-card{position:relative;width:100%;display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:10px;padding:clamp(1.25rem,2.4vw,2.5rem);background:color-mix(in srgb,var(--soft) 22%,transparent)}
+.tl-card::before,.tl-card::after{content:"";position:absolute;left:-5px;right:-5px;height:9px;pointer-events:none;--cross:color-mix(in srgb,var(--dim) 45%,transparent);background:linear-gradient(var(--cross),var(--cross)) left center/9px 1px no-repeat,linear-gradient(var(--cross),var(--cross)) 4px center/1px 9px no-repeat,linear-gradient(var(--cross),var(--cross)) right center/9px 1px no-repeat,linear-gradient(var(--cross),var(--cross)) right 4px center/1px 9px no-repeat}.tl-card::before{top:-5px}.tl-card::after{bottom:-5px}
+.tl-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;color:var(--dim);font-size:max(.6875rem,11px)}.tl-state{display:inline-flex;align-items:center;gap:.5rem;color:var(--ink);white-space:nowrap}.tl-state .tl-ring{background:var(--acc);box-shadow:0 0 0 3px var(--glow);mask:none;-webkit-mask:none;border:2px solid var(--acc);background:transparent}
+h2{font-size:2rem;line-height:1.1;margin:2rem 0 .5rem}.tl-host{font:400 .75rem/1.5 var(--mono);color:var(--dim);overflow-wrap:anywhere;margin:0}.tl-desc{margin:1.5rem 0}.tl-spec{list-style:none;padding:0;margin:0 0 2rem;color:var(--dim);font-size:max(.6875rem,11px)}.tl-spec li{border-top:1px solid var(--rule);padding:.75rem 0}.tl-actions{display:flex;align-items:center;flex-wrap:wrap;gap:1.25rem;margin-top:auto}.tl-note{color:var(--dim);font-size:max(.6875rem,11px);margin:1.75rem 0 0;max-width:48rem}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@keyframes arrive{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(min-width:56rem){.tl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:960px){body::before{content:"";position:fixed;top:0;bottom:0;left:var(--pl);right:var(--pr);border-left:1px solid var(--rule);border-right:1px solid var(--rule);pointer-events:none;z-index:-0}main,footer{position:relative}}
+@media(max-width:48rem){.bar .wrap,.bar .tools{flex-wrap:nowrap;white-space:nowrap}.bar .tools{flex-shrink:0}}
+@media(max-width:400px){.tools button{padding:0 .55rem}#theme{padding:0 .55rem;gap:.35rem}.mark{gap:.4rem}.tools{gap:.35rem}}
+@media(hover:hover) and (pointer:fine){.tl-card{transition:border-color 120ms}.tl-card:hover,.tools button:hover{border-color:var(--ink)}.btn:hover .led{transform:scaleY(1.4)}.wl a:hover,.links a:hover{color:var(--acc)}}
+@media(hover:hover) and (pointer:fine){.btn.btn-ink:hover:not(:active),[data-theme=dark] .btn.btn-ink:hover:not(:active){transform:translateY(-1px);filter:brightness(1.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.14),0 2px 4px rgba(0,0,0,.25),0 14px 28px -14px rgba(0,0,0,.6)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.btn.btn-ink:hover,.btn.btn-ink:active,[data-theme=dark] .btn.btn-ink:hover,[data-theme=dark] .btn.btn-ink:active{transform:none!important}.btn.btn-ink:hover .led{transform:none}}
+@media(prefers-contrast:more){body::after{display:none}:root{--rule:var(--dim)}}
+@media(forced-colors:active){body::after,.tl-card::before,.tl-card::after{display:none}.tl-ring,.tl-state .tl-ring{background:none;mask:none;-webkit-mask:none;border:2px solid CanvasText;box-shadow:none}.btn{border:1px solid ButtonText}.btn.btn-ink,[data-theme=dark] .btn.btn-ink{forced-color-adjust:auto;border:1px solid ButtonText;background:ButtonFace;color:ButtonText;box-shadow:none;filter:none}.btn.btn-ink::before{display:none}}
+
+h2{overflow-wrap:anywhere}.tags{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0 0 1.5rem;color:var(--dim);font:400 .75rem/1.6 var(--mono)}.tl-actions a{min-height:44px;display:inline-flex;align-items:center}.notes-list{padding:0;list-style:none}.note-row{border-top:1px solid var(--rule);padding:1.5rem 0}.note-row a{display:inline-flex;align-items:center;min-height:44px}.note-body{max-width:48rem}.wl{flex-wrap:wrap}
+.note-body{max-width:38rem;margin-inline:auto;line-height:1.75;overflow-wrap:anywhere}
+.note-body header{margin-bottom:2rem}.note-body time{color:var(--dim);font:400 .8125rem/1.5 var(--mono)}
+.note-body h1{max-width:none}.note-body h2{margin:2.5rem 0 1rem;line-height:1.2}
+.note-body p{margin:1.25rem 0}.note-body ul,.note-body ol{padding-left:1.5rem;margin:1.25rem 0}.note-body li+li{margin-top:.5rem}
+.note-body code{font:400 .85em/1.65 var(--mono);background:var(--soft);border-radius:3px;padding:.12em .3em}
+.note-body pre{margin:1.25rem 0;padding:.85rem 1rem;background:var(--soft);border:1px solid var(--rule);border-radius:6px;overflow-x:auto;font:400 .8125rem/1.65 var(--mono)}
+.note-body pre code{background:none;padding:0;border-radius:0;font:inherit}
+.note-body a{text-underline-offset:.2em;text-decoration-color:var(--acc)}
+.note-body .table-wrap{max-width:100%;overflow-x:auto;margin:1.25rem 0}
+.note-body table{width:100%;border-collapse:collapse;margin:0;font-size:.9375rem}
+.note-body th,.note-body td{border-top:1px solid var(--rule);text-align:start;vertical-align:top;padding:.7rem .85rem .7rem 0}
+.note-body th{color:var(--dim);font-weight:500}
+</style>
+<link rel="stylesheet" href="/atelier.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="mark m" href="/" aria-label="ledring.dev"><span class="tl-ring" aria-hidden="true"></span>ledring.dev</a>
+    <div class="tools">
+      <button id="theme" type="button" aria-label="Switch to dark theme"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 2.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span id="tlab">Dark</span></button>
+      <button id="lang" type="button" lang="zh-CN" aria-label="Switch to Chinese">中文</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap"><article class="note-body"><header><p class="lab m" data-i18n="label">Note</p><h1 data-i18n="title">Harness notes — Part 2: Pick a taste, not a palette</h1><time datetime="2026-11-30" data-i18n="date">November 30, 2026</time></header><div>
+<p><span data-i18n="pOpen1a">In </span><a href="/notes/harness-notes-part-1/" data-i18n="pOpen1b">Part 1</a><span data-i18n="pOpen1c">, I mapped the system around the model: tools, permissions, and recovery. This note is about a quieter harness problem: what happens when you ask a coding agent to make something visual.</span></p>
+<p><span data-i18n="pOpen2">Ask an agent for a MapLibre map or an ECharts dashboard. Add words like "minimalist", "clean", "muted palette", or "executive."</span></p>
+<p><span data-i18n="pOpen3">Almost every model falls back to the same defaults. Rainbow choropleths. Default categorical chart colors. Smooth curves with point markers on every vertex. Glowing gradients, 3D bars, and ten competing label layers.</span></p>
+<p><span data-i18n="pOpen4">Adjectives fail because they are not checkable. There is no exit code for "looks restrained." The model nods, changes two hex codes, and ships the same noisy layout underneath.</span></p>
+
+<h2 data-i18n="secThesis">Pick a taste, not a palette</h2>
+<p><span data-i18n="pThesis1">My first attempt treated taste as a color array. Hand the agent six calm hex codes and ask it to stick to them.</span></p>
+<p><span data-i18n="pThesis2">It failed immediately. Put muted blues on a street atlas with ten label layers and heavy casings, and it is still cluttered. Put monochrome ink on twelve charts with dual axes and glowing KPI cards, and it is still unreadable.</span></p>
+<p><span data-i18n="pThesis3">A taste is tokens plus structural composition. It is a school, not a swatch.</span></p>
+<p><span data-i18n="pThesis4">For a map, the plate decides which roads exist, whether buildings sit flat or extrude, roman or bold or one italic headline, how many text and line layers can survive, and what ground luminance the whole sheet assumes.</span></p>
+<p><span data-i18n="pThesis5">For a dashboard, the school decides chart count, series count, KPI caps, annotation range, motion, unit system, and domain structure like a currency axis or a descending funnel.</span></p>
+<p><span data-i18n="pThesis6">The test is blunt: strip the color and the six still do not match. Swapping a color array onto the same skeleton is not a taste.</span></p>
+
+<h2 data-i18n="secLoop">The three-step agent loop</h2>
+<p><span data-i18n="pLoop1">Like the harness lessons in Part 1, the fix did not live in a longer system prompt. It lived in artifacts the agent can read and a deterministic gate it can run before declaring done.</span></p>
+<p><span data-i18n="pLoop2">Both </span><code>maptaste</code><span data-i18n="pLoop2b"> and </span><code>dashtaste</code><span data-i18n="pLoop2c"> run the same three-step loop:</span></p>
+<ol>
+<li><strong data-i18n="loop1t">Teach before building</strong><span data-i18n="loop1a"> — Install a small selector </span><code>SKILL.md</code><span data-i18n="loop1b">. It names the six schools, maps the job to one taste, and tells the agent not to invent a palette from scratch.</span></li>
+<li><strong data-i18n="loop2t">Start from a passing plate</strong><span data-i18n="loop2a"> — Call </span><code>apply --taste &lt;name&gt;</code><span data-i18n="loop2b"> or </span><code>example --taste &lt;name&gt;</code><span data-i18n="loop2c"> to get tokens and a starter that already scores 100 under that taste. Swap in real data while keeping the plate intact.</span></li>
+<li><strong data-i18n="loop3t">Gate deterministically</strong><span data-i18n="loop3a"> — Run </span><code>check</code><span data-i18n="loop3b"> via CLI or stdio MCP. Read JSON findings with rule IDs, paths, evidence or fixes, and a 0–100 score. Exit code </span><code>0</code><span data-i18n="loop3c"> means no blocking taste error, </span><code>1</code><span data-i18n="loop3d"> fails the gate, </span><code>2</code><span data-i18n="loop3e"> flags bad files or flags. Revise and re-run.</span></li>
+</ol>
+<pre><code>npx maptaste apply --taste ink-paper
+npx maptaste check style.json --taste ink-paper --format json
+
+npx dashtaste apply --taste saas-dense
+npx dashtaste check dashboard.json --taste saas-dense --format json</code></pre>
+<p><span data-i18n="pLoop3a">Over stdio MCP (</span><code>npx -y maptaste mcp</code><span data-i18n="pLoop3b"> and </span><code>npx dashtaste mcp</code><span data-i18n="pLoop3c">), the agent runs the same steps through tool calls — </span><code>list_tastes</code><span data-i18n="sep">, </span><code>check_taste</code><span data-i18n="pLoop3d">, and starter/preview helpers — without shelling out to scrape terminal text.</span></p>
+
+<h2 data-i18n="secMap">1. maptaste: cartographic plates</h2>
+<p><a href="https://github.com/FelixFangX/maptaste">maptaste</a><span data-i18n="pMap1"> checks MapLibre style JSON against six cartographic plates:</span></p>
+<ul>
+<li><code>ink-paper</code><span data-i18n="mt1"> — print cartography: flat plate, hairline roads, no casings, roman labels (</span><code>--pack global</code><span data-i18n="mt1b"> alias).</span></li>
+<li><code>night-ops</code><span data-i18n="mt2"> — dark operations: extruded buildings, bold type, steep pitch, major roads, label contrast ≥ 7.</span></li>
+<li><code>civic</code><span data-i18n="mt3"> — open-data choropleth: north-up plan, boundaries heavier than streets, admin labels.</span></li>
+<li><code>editorial</code><span data-i18n="mt4"> — magazine story map: street network removed, one italic headline, ≤ 3 text layers, ≤ 2 line layers.</span></li>
+<li><code>cn-metro</code><span data-i18n="mt5"> — Chinese city and transit: thick routes, minor streets hidden, bold admin labels (</span><code>--pack cn</code><span data-i18n="mt5b"> alias).</span></li>
+<li><code>terrain-quiet</code><span data-i18n="mt6"> — hillshade: relief frame, roads nearly gone, translucent fills, muted ground.</span></li>
+</ul>
+<p><span data-i18n="pMap2a">The checker runs 15 rules (</span><code>MT001</code><span data-i18n="dash">–</span><code>MT015</code><span data-i18n="pMap2b">). </span><code>MT001</code><span data-i18n="pMap2c"> (rainbow fills spanning 4+ saturated hue sectors) is a blocking error in every taste. The rest enforce label contrast (</span><code>MT002</code><span data-i18n="sep">, </span><code>MT004</code><span data-i18n="pMap2d"> density), dark-mode metadata (</span><code>MT003</code><span data-i18n="pMap2e">), ground luminance (</span><code>MT005</code><span data-i18n="pMap2f">, an error on </span><code>night-ops</code><span data-i18n="pMap2g">), fill saturation and sequential lightness (</span><code>MT006</code><span data-i18n="sep">, </span><code>MT007</code><span data-i18n="pMap2h">), editorial headline hierarchy (</span><code>MT008</code><span data-i18n="pMap2i">), line weight, chroma, and layer count (</span><code>MT009</code><span data-i18n="sep">, </span><code>MT011</code><span data-i18n="sep">, </span><code>MT012</code><span data-i18n="pMap2j">), hillshade fill opacity (</span><code>MT010</code><span data-i18n="pMap2k">), declared typeface (</span><code>MT013</code><span data-i18n="pMap2l">), and scale stop sanity (</span><code>MT015</code><span data-i18n="pMap2m">).</span></p>
+<p><span data-i18n="pMap3a">Two implementation details mattered more than the rule count. First, MapLibre styles rarely put one flat hex string on a layer. The parser reads hex, </span><code>rgb()</code><span data-i18n="sep">, </span><code>hsl()</code><span data-i18n="pMap3b"> (both comma syntax and CSS Color 4 space syntax), and extracts only output colors from </span><code>step</code><span data-i18n="sep">, </span><code>interpolate</code><span data-i18n="sep">, </span><code>interpolate-hcl</code><span data-i18n="sep">, </span><code>interpolate-lab</code><span data-i18n="sep">, </span><code>match</code><span data-i18n="pMap3c">, and </span><code>case</code><span data-i18n="pMap3d"> expressions — so a </span><code>match</code><span data-i18n="pMap3e"> input label like </span><code>"red"</code><span data-i18n="pMap3f"> is never misread as a paint color, and </span><code>0</code><span data-i18n="pMap3g"> or negative stops stay real.</span></p>
+<p><span data-i18n="pMap4a">Second, honest unresolved coverage. Static style inspection cannot evaluate </span><code>get</code><span data-i18n="sep">, </span><code>feature-state</code><span data-i18n="pMap4b">, data-driven </span><code>coalesce</code><span data-i18n="pMap4c">, unsupported spaces like </span><code>oklch()</code><span data-i18n="pMap4d">, or a missing background layer. Instead of silently counting them as a pass, </span><code>maptaste</code><span data-i18n="pMap4e"> emits </span><code>MT014</code><span data-i18n="pMap4f"> and prints a </span><code>Coverage:</code><span data-i18n="pMap4g"> line naming unresolved values and reminding the caller that exit 0 is not a MapLibre style validation.</span></p>
+<p><span data-i18n="pMap5a">You can try all six plates on real OpenFreeMap vector tiles in the live WebGL studio at </span><a href="https://maptaste.ledring.dev">maptaste.ledring.dev</a><span data-i18n="pMap5b"> — San Francisco, Tokyo, Shanghai, London, Paris, or any place name — with live knobs for classes, label size, label count, and stroke weight while the checker scores the active style object beside the map.</span></p>
+
+<h2 data-i18n="secDash">2. dashtaste: dashboard composition and math</h2>
+<p><a href="https://github.com/FelixFangX/dashtaste">dashtaste</a><span data-i18n="pDash1"> brings the same structure to ECharts dashboards. Its six schools match six different reading jobs:</span></p>
+<ul>
+<li><code>saas-dense</code><span data-i18n="dt1"> — compact B2B metrics: tight 7-day bar strip, ≤ 8 charts, ≤ 3 series, animation off (</span><code>--pack global</code><span data-i18n="dt1b"> alias).</span></li>
+<li><code>exec-brief</code><span data-i18n="dt2"> — board room: one hero figure over a single chart, ≤ 3 KPIs, ≤ 1 story annotation, paper ground.</span></li>
+<li><code>ops-wall</code><span data-i18n="dt3"> — SRE status wall: near-black ground (light ground is an error), ≤ 8 KPIs, motion off.</span></li>
+<li><code>cn-ecommerce</code><span data-i18n="dt4"> — Chinese commerce: descending funnel formatted in wan/yi units, ≤ 4 funnels, ≤ 4 series (</span><code>--pack cn</code><span data-i18n="dt4b"> alias).</span></li>
+<li><code>global-marketplace</code><span data-i18n="dt5"> — cohort and currency: two calm cohort lines with explicit currency marks, ≤ 2 series, ≤ 4 charts.</span></li>
+<li><code>editorial-data</code><span data-i18n="dt6"> — story charts: one line plus at least one story annotation, ≤ 2 charts, paper ground.</span></li>
+</ul>
+<p><span data-i18n="pDash2a">Under the hood, </span><code>dashtaste check</code><span data-i18n="pDash2b"> runs 38 rules (</span><code>DT001</code><span data-i18n="dash">–</span><code>DT038</code><span data-i18n="pDash2c">) and tags every finding with a </span><code>basis</code><span data-i18n="pDash2d"> separate from severity:</span></p>
+<ul>
+<li><code>constraint</code><span data-i18n="bas1"> — a measured encoding or contrast failure, like a truncated bar baseline (</span><code>DT010</code><span data-i18n="bas1b">) or low-contrast text (</span><code>DT015</code><span data-i18n="bas1c">).</span></li>
+<li><code>heuristic</code><span data-i18n="bas2"> — presentation advice where legitimate exceptions exist, like smooth lines (</span><code>DT003</code><span data-i18n="bas2b">) or point markers everywhere (</span><code>DT004</code><span data-i18n="bas2c">).</span></li>
+<li><code>taste</code><span data-i18n="bas3"> — the selected school's structural rules (</span><code>DT030</code><span data-i18n="dash">–</span><code>DT038</code><span data-i18n="bas3b">): rainbow error, chart and series caps, annotations, motion, ground, currency, funnel, and palette caps.</span></li>
+</ul>
+<p><span data-i18n="pDash3a">The built-in palettes are tested by math rather than taste alone. The test suite verifies WCAG AA contrast (≥ 4.5) across light and dark surfaces and simulates protanopia, deuteranopia, and tritanopia with Machado, Oliveira, and Fernandes (2009) linear-RGB matrices, requiring pairwise OKLab distance ≥ 0.08 across categorical series and between accent and delta colors.</span></p>
+<p><span data-i18n="pDash4a">Dashboards also fail outside the canvas: too many KPI cards (</span><code>DT019</code><span data-i18n="pDash4b">), rainbow KPI badges (</span><code>DT020</code><span data-i18n="pDash4c">), emoji icons (</span><code>DT021</code><span data-i18n="pDash4d">), tiny CJK labels (</span><code>DT022</code><span data-i18n="pDash4e">), or missing tabular numerals (</span><code>DT027</code><span data-i18n="pDash4f">). Passing a URL or HTML file with optional </span><code>playwright-core</code><span data-i18n="pDash4g"> and local Chromium extracts visible DOM page facts alongside the ECharts options.</span></p>
+<p><span data-i18n="pDash5a">Global and Chinese packs encode real reading conventions instead of translating strings: green-up with K/M/B ticks on global; red-up with wan/yi ticks, a 1920×1080 screen baseline, and CJK minimum font checks on CN. The live showcase at </span><a href="https://dashtaste.ledring.dev">dashtaste.ledring.dev</a><span data-i18n="pDash5b"> runs all six tastes and four full before/after boards (SaaS, finance, store, live) on shared seeded data — taking unguided defaults from score 0 (7–47 errors each) to score 100 without touching a number.</span></p>
+
+<h2 data-i18n="secCompare">Side by side</h2>
+<div class="table-wrap"><table>
+<thead><tr><th data-i18n="thDim">Dimension</th><th>maptaste</th><th>dashtaste</th></tr></thead>
+<tbody>
+<tr><td data-i18n="dim1">Target</td><td data-i18n="mtDim1">MapLibre style JSON</td><td data-i18n="dtDim1">ECharts options + rendered DOM</td></tr>
+<tr><td data-i18n="dim2">Named tastes</td><td data-i18n="mtDim2">6 cartographic plates</td><td data-i18n="dtDim2">6 dashboard schools</td></tr>
+<tr><td data-i18n="dim3">Rules</td><td>15 (<code>MT001</code>–<code>MT015</code>)</td><td>38 (<code>DT001</code>–<code>DT038</code>)</td></tr>
+<tr><td data-i18n="dim4">Honesty signal</td><td><code>MT014</code><span data-i18n="mtDim4a"> unresolved + </span><code>Coverage:</code></td><td><code>basis</code><span data-i18n="dtDim4a"> tag + </span><code>chartsReviewed</code></td></tr>
+<tr><td data-i18n="dim5">Live studio</td><td><a href="https://maptaste.ledring.dev">maptaste.ledring.dev</a></td><td><a href="https://dashtaste.ledring.dev">dashtaste.ledring.dev</a></td></tr>
+</tbody>
+</table></div>
+
+<h2 data-i18n="secLimits">Honest limits</h2>
+<p><span data-i18n="pLim1">A clean check output is useful precisely when you know what it does not prove.</span></p>
+<ul>
+<li><strong data-i18n="lim1t">Heuristic scores are not aesthetic guarantees.</strong><span data-i18n="lim1b"> A score of 100 means this rule subset raised no findings. It does not prove a map reads well at every zoom or that a dashboard answers the right question. Open the browser and look.</span></li>
+<li><strong data-i18n="lim2t">Not full spec validators.</strong><span data-i18n="lim2b"> </span><code>maptaste</code><span data-i18n="lim2c"> does not replace MapLibre's full style spec validator, and data-driven expressions remain unresolved (</span><code>MT014</code><span data-i18n="lim2d">). </span><code>dashtaste</code><span data-i18n="lim2e"> will score an empty chart list as 100 while reporting zero charts reviewed.</span></li>
+<li><strong data-i18n="lim3t">No programmatic --fix yet.</strong><span data-i18n="lim3b"> Both tools ship passing starters via </span><code>apply</code><span data-i18n="lim3c"> and return concrete per-finding edits, leaving the rewrite to the agent or developer. Safe AST-level auto-fixing across arbitrary MapLibre expressions or ECharts configs is still unbuilt.</span></li>
+<li><strong data-i18n="lim4t">What comes next.</strong><span data-i18n="lim4b"> Real-agent eval loops measuring convergence with skills plus </span><code>check</code><span data-i18n="lim4c"> against plain prompts, and deeper rendered DOM checks that work beyond ECharts.</span></li>
+</ul>
+
+<h2 data-i18n="secTake">Takeaways</h2>
+<ol>
+<li data-i18n="take1">Replace vague style adjectives with named schools that own structure, not just hex codes.</li>
+<li data-i18n="take2">Hand the agent a passing starter plate before asking it to wire real data.</li>
+<li data-i18n="take3">Turn visual hygiene into a deterministic gate with JSON findings and exit codes.</li>
+<li data-i18n="take4">Surface what the checker could not inspect instead of turning silence into a 100.</li>
+</ol>
+
+<h2 data-i18n="secRef">References</h2>
+<ul>
+<li><a href="/notes/harness-notes-part-1/" data-i18n="ref1">Harness notes — Part 1</a></li>
+<li><a href="https://github.com/FelixFangX/maptaste">maptaste</a><span data-i18n="ref2"> · live WebGL studio at </span><a href="https://maptaste.ledring.dev">maptaste.ledring.dev</a></li>
+<li><a href="https://github.com/FelixFangX/dashtaste">dashtaste</a><span data-i18n="ref3"> · live showcase at </span><a href="https://dashtaste.ledring.dev">dashtaste.ledring.dev</a></li>
+<li data-i18n="ref4">Machado, Oliveira, and Fernandes (2009), A Physiologically-based Model for Simulation of Color Vision Deficiency</li>
+</ul>
+</div><p class="wl"><a href="/notes/" data-i18n="back">← All notes</a></p></article></main><footer class="wrap"><div class="links m"><nav aria-label="Elsewhere" data-i18n-aria="else"><a href="/notes/" data-i18n="navnotes">Notes</a><a href="/tools/" data-i18n="navtools">Tools</a><a href="/projects/" data-i18n="navprojects">Projects</a><a href="/" data-i18n="home">← ledring.dev</a><a href="https://play.ledring.dev/play/" data-i18n="play">LEDRING Play ↗</a><a href="https://github.com/FelixFangX">GitHub ↗</a><a href="https://x.com/ColeFangX">X ↗</a><a href="mailto:felix@ledring.dev">felix@ledring.dev ↗</a></nav><span>© 2026 Felix Fang</span></div></footer>
+<script>
+(function(){
+var D=document,R=D.documentElement,en={},cur,dark=R.dataset.theme==='dark',tb=D.getElementById('theme'),lb=D.getElementById('lang');
+D.querySelectorAll('[data-i18n]').forEach(function(e){en[e.dataset.i18n]=e.textContent});
+D.querySelectorAll('[data-i18n-aria]').forEach(function(e){en[e.dataset.i18nAria]=e.getAttribute('aria-label')});
+var zh={"skip":"跳到正文","else":"其他链接","home":"← ledring.dev","play":"LEDRING Play ↗","navtools":"工具","navprojects":"项目","navnotes":"笔记","label":"笔记","title":"Harness 心得 - Part 2：选一套品味，不是换一套配色","date":"2026年11月30日","back":"← 所有笔记","pOpen1a":"在 ","pOpen1b":"Part 1","pOpen1c":" 里，我拆的是模型外面那层系统：工具、权限、恢复。这一篇写一个更安静的 harness 问题：让写代码的 Agent 做视觉产出时，到底哪里会坏。","pOpen2":"让 Agent 写一张 MapLibre 地图，或者搭一个 ECharts 看板。在 prompt 里加上「极简」「干净」「克制配色」「高管风」。","pOpen3":"几乎所有模型最后都会退回同一套默认味：彩虹分段填色、ECharts 默认分类色板、所有折线一律平滑加全量圆点、发光渐变、3D 柱子，再加上十层互相打架的文字标注。","pOpen4":"形容词没用，因为它没法验收。「看起来克制」没有退出码。模型点点头，改掉两个色值，底下照样交出那套吵闹的骨架。","secThesis":"选一套品味，不是换一套配色","pThesis1":"我最开始也踩过这个坑：把品味当成一个色板数组，丢给 Agent 六个看着还行的十六进制颜色，指望它自己画好。","pThesis2":"根本行不通。把低饱和蓝涂到一张十层标注、粗描边路网的街区图上，它还是挤；把黑白灰刷到十二张图、双纵轴、发光 KPI 卡片的看板上，它还是看不清。","pThesis3":"品味是 tokens 加结构编排。它是一整个流派，不是一块色卡。","pThesis4":"对地图来说，版式决定了哪些道路该留、建筑是平铺还是挤出、字体用正体粗体还是单条斜体标题、文字层和线层最多剩几层，以及整张图的底色明度。","pThesis5":"对看板来说，流派决定了图表数、系列数、KPI 上限、注释范围、动效开关、单位体系，以及特定场景下的结构件（比如币种轴或递减漏斗）。","pThesis6":"检验方法很直接：把颜色抽干，六套之间依然长不一样。拿同一套骨架换一组色值，那不叫品味。","secLoop":"三步 Agent 闭环","pLoop1":"和 Part 1 的教训一样，修好的位置不在把 system prompt 写更长，而在给 Agent 留能读的产物，并在完工前放一道确定性门禁。","pLoop2":"","pLoop2b":" 和 ","pLoop2c":" 共用同一套三步闭环：","loop1t":"动工前先教","loop1a":" —— 装一个很短的选择器 ","loop1b":"。里面列清六套流派、按活对号入座，并明确告诉 Agent 别自己现编色板。","loop2t":"从能过的版式起步","loop2a":" —— 调 ","loop2b":" 或 ","loop2c":"，直接拿到该流派下已经 100 分的 tokens 和最小样板。保留版式骨架，只把占位数据换成真数据。","loop3t":"确定性卡口","loop3a":" —— 通过 CLI 或 stdio MCP 跑 ","loop3b":"。读回带规则 ID、路径、证据或修复建议和 0–100 分的 JSON 结果。退出码 ","loop3c":" 表示没有阻断级品味错误，","loop3d":" 拦下交付，","loop3e":" 表示文件或参数不合法。改完重跑，直到过线。","pLoop3a":"走 stdio MCP（","pLoop3b":" 和 ","pLoop3c":"）时，Agent 直接调工具——","sep":"、","pLoop3d":" 以及样板与预览工具——走完同一套闭环，不用再靠 shell 抓终端文本。","secMap":"一、maptaste：制图版式","pMap1":" 把 MapLibre style JSON 对照六套制图版式来检查：","mt1":" —— 印刷制图：平铺版面、细线道路、无描边、正体标注（","mt1b":" 别名）。","mt2":" —— 暗色作战图：挤出建筑、粗体字、大俯仰角、主干道优先，标注对比度 ≥ 7。","mt3":" —— 开放数据分级设色图：正北平面、行政界线重于街道、突出行政区标注。","mt4":" —— 杂志叙事图：去掉街道路网、一条斜体主标题、文字层 ≤ 3、线层 ≤ 2。","mt5":" —— 中文城市与轨交：加粗干线、隐藏次级街道、粗体行政标注（","mt5b":" 别名）。","mt6":" —— 山影地形：地形晕渲框、道路近乎隐退、半透明填色、低对比底图。","pMap2a":"检查器跑 15 条规则（","dash":"–","pMap2b":"）。","pMap2c":"（填色横跨 4 个以上高饱和色相扇区）在每套品味里都是阻断错误。其余规则管标注对比度（","pMap2d":" 密度）、暗色元数据（","pMap2e":"）、底色明度（","pMap2f":"，在 ","pMap2g":" 下升为错误）、填色饱和度与顺序明度单调性（","pMap2h":"）、叙事标题层级（","pMap2i":"）、线宽色度与线层数（","pMap2j":"）、山影填色透明度（","pMap2k":"）、声明字体（","pMap2l":"）以及分段停止点合法性（","pMap2m":"）。","pMap3a":"有两个实现细节比规则条数更关键。第一，真实 MapLibre 样式很少只写一个裸十六进制色值。解析器支持十六进制、","pMap3b":"（含逗号写法和 CSS Color 4 空格写法），并且只从 ","pMap3c":" 和 ","pMap3d":" 表达式里提取输出颜色——这样 ","pMap3e":" 分支标签里的 ","pMap3f":" 不会被误当成油漆色，","pMap3g":" 或负数断点也能正常保留。","pMap4a":"第二，诚实的未解析覆盖率。静态检查算不出 ","pMap4b":"、依赖实时数据的 ","pMap4c":"、未支持的色彩空间（如 ","pMap4d":"），也猜不出缺失的 background 图层。","pMap4e":" 不把这些静默算成通过，而是报出 ","pMap4f":" 并打印 ","pMap4g":" 行，写清未解析数量，同时提醒调用方：退出码 0 不等于通过 MapLibre 样式规范校验。","pMap5a":"在 ","pMap5b":" 的在线 WebGL 工作室里，可以在真实 OpenFreeMap 矢量瓦片上直接试这六套版式——覆盖旧金山、东京、上海、伦敦、巴黎或任意地名——边调分级数、字号、标注数和线宽，边看旁边实时重算的得分。","secDash":"二、dashtaste：看板编排与色彩数学","pDash1":" 把同一套思路带到 ECharts 看板。六套流派对应六种不同的读图任务：","dt1":" —— 高密度 B2B 指标：紧凑 7 日柱条、图表 ≤ 8、系列 ≤ 3、关动效（","dt1b":" 别名）。","dt2":" —— 董事会简报：一个主数字压在单张图上、KPI ≤ 3、叙事注释 ≤ 1、纸面底色。","dt3":" —— SRE 状态大屏：近黑底色（浅底直接报错）、KPI ≤ 8、关动效。","dt4":" —— 中文电商经营：以万/亿标注的递减漏斗、漏斗 ≤ 4、系列 ≤ 4（","dt4b":" 别名）。","dt5":" —— 跨境留存与多币种：两条安静的留存曲线配明确币种标记、系列 ≤ 2、图表 ≤ 4。","dt6":" —— 叙事数据图：一条主线配至少一条叙事注释、图表 ≤ 2、纸面底色。","pDash2a":"底下 ","pDash2b":" 跑 38 条规则（","pDash2c":"），并给每条结果打上独立于严重级别的 ","pDash2d":" 标签：","bas1":" —— 可测量的编码或对比度错误，例如截断柱状图基线（","bas1b":"）或低对比度文字（","bas1c":"）。","bas2":" —— 存在合理例外的呈现建议，例如平滑曲线（","bas2b":"）或全量数据点标记（","bas2c":"）。","bas3":" —— 属于所选流派的结构规则（","bas3b":"）：彩虹报错、图表与系列上限、注释、动效、底色、币种、漏斗和色板上限。","pDash3a":"内置色板不是靠肉眼拍脑袋。测试套件在浅色和深色表面上逐对验 WCAG AA 对比度（≥ 4.5），并用 Machado、Oliveira 与 Fernandes（2009）线性 RGB 矩阵模拟红弱、绿弱、蓝弱三种色觉，要求分类色之间以及强调色与涨跌色之间的 OKLab 距离全部 ≥ 0.08。","pDash4a":"看板坏掉的地方也常在画布外面：KPI 卡片堆太多（","pDash4b":"）、彩虹 KPI 徽章（","pDash4c":"）、表情符号图标（","pDash4d":"）、中文小字号（","pDash4e":"）或漏开等宽数字（","pDash4f":"）。传入 URL 或 HTML 文件并配上可选的 ","pDash4g":" 与本地 Chromium，检查器就能在 ECharts 配置之外抽出可见 DOM 的页面事实。","pDash5a":"国际包和中文包写进去的是真实阅读习惯，不是翻译文案：国际包绿涨红跌配 K/M/B 刻度；中文包红涨绿跌配万/亿刻度、1920×1080 大屏基线和中文最小字号检查。","pDash5b":" 的在线展示用同一份种子数据跑了六套流派和四块完整的前后对比看板（SaaS、金融、门店、实时大屏）——一个数字没改，默认输出从 0 分（各 7–47 个错误）拉到 100 分。","secCompare":"并排对照","thDim":"维度","dim1":"检查对象","mtDim1":"MapLibre style JSON","dtDim1":"ECharts 配置 + 渲染后 DOM","dim2":"命名品味","mtDim2":"6 套制图版式","dtDim2":"6 套看板流派","dim3":"规则集","dim4":"诚实信号","mtDim4a":" 未解析项 + ","dtDim4a":" 依据标签 + ","dim5":"在线工作室","secLimits":"诚实的边界","pLim1":"检查结果之所以有用，恰恰是因为你知道它没证明什么。","lim1t":"启发式分数不是审美保证。","lim1b":"100 分只代表这组规则没挑出毛病，不证明地图在每个缩放级别都好读，也不证明看板回答了正确的业务问题。还是要打开浏览器亲眼看。","lim2t":"不是完整的规范校验器。","lim2b":"","lim2c":" 不能替代完整的 MapLibre style spec 校验，数据驱动表达式也留在分数之外（","lim2d":"）。","lim2e":" 对空图表数组照样会给 100 分，但同时会标明已审图表为 0。","lim3t":"还没有程序化 --fix。","lim3b":"两个工具都通过 ","lim3c":" 给能过的起步版式，并在每条问题里附具体修改建议，但改动仍交给 Agent 或开发者完成。在任意 MapLibre 表达式和 ECharts 配置上做不破坏数据绑定的自动改写，目前还没做。","lim4t":"下一步。","lim4b":"跑真实 Agent 评测闭环，量化「装 skill + 跑 ","lim4c":"」相比裸 prompt 的收敛速度与视觉质量，并把渲染后 DOM 检查扩展到 ECharts 之外。","secTake":"小结","take1":"用管结构的命名流派，替换含糊的审美形容词。","take2":"先给 Agent 一份已经过线的起步版式，再让它灌真实数据。","take3":"把视觉卫生做成带 JSON 结果和退出码的确定性卡口。","take4":"把检查器看不到的地方摊开报出来，别把沉默算成 100 分。","secRef":"参考","ref1":"Harness 心得 - Part 1","ref2":" · 在线 WebGL 工作室：","ref3":" · 在线展示：","ref4":"Machado、Oliveira 与 Fernandes（2009）：基于生理模型的色觉缺陷模拟方法"};
+function tlabel(){var z=cur==='zh';D.getElementById('tlab').textContent=dark?(z?'浅色':'Light'):(z?'深色':'Dark');tb.setAttribute('aria-label',dark?(z?'切换到浅色':'Switch to light theme'):(z?'切换到深色':'Switch to dark theme'))}
+function metadata(l){var z=l==='zh';document.title=z?'Harness 心得 - Part 2：选一套品味，不是换一套配色 · Felix Fang':'Harness notes — Part 2: Pick a taste, not a palette · Felix Fang';D.querySelectorAll('meta[name="description"],meta[property="og:description"]').forEach(function(e){if(!e.dataset.en)e.dataset.en=e.content;e.content=z?'为什么含糊的审美形容词对写代码的 Agent 没用，以及如何用命名品味加确定性检查闭环修好地图和看板。':e.dataset.en});D.querySelector('meta[property="og:title"]').content=document.title}
+function set(l){cur=l;var d=l==='zh'?zh:en;D.querySelectorAll('[data-i18n]').forEach(function(e){e.textContent=d[e.dataset.i18n]});D.querySelectorAll('[data-i18n-aria]').forEach(function(e){e.setAttribute('aria-label',d[e.dataset.i18nAria])});R.lang=l==='zh'?'zh-CN':'en';metadata(l);lb.textContent=l==='zh'?'EN':'中文';lb.lang=l==='zh'?'en':'zh-CN';lb.title=l==='zh'?'切换到英文':'Switch to Chinese';lb.setAttribute('aria-label',l==='zh'?'切换到英文':'Switch to Chinese');tlabel()}
+tb.onclick=function(){dark=!dark;R.dataset.theme=dark?'dark':'light';try{localStorage.setItem('theme',R.dataset.theme)}catch(e){}D.querySelector('meta[name=theme-color]').content=dark?'#0b0b0b':'#ebe7df';tlabel()};
+lb.onclick=function(){set(cur==='zh'?'en':'zh');try{localStorage.setItem('lang',cur)}catch(e){}var u=new URL(location.href);u.searchParams.set('lang',cur);history.replaceState(null,'',u)};
+var ql=new URLSearchParams(location.search).get('lang'),sl;try{sl=localStorage.getItem('lang')}catch(e){}if(ql==='zh'||ql==='en'){try{localStorage.setItem('lang',ql)}catch(e){}}set(ql==='zh'||ql==='en'?ql:sl==='zh'||sl==='en'?sl:R.dataset.geoLang||(/^zh/i.test(navigator.language)?'zh':'en'));
+})();
+</script>
+</body></html>

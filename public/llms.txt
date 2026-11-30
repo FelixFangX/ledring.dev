@@ -17,6 +17,7 @@
 
 - [Projects](https://ledring.dev/projects/)
 - [Notes](https://ledring.dev/notes/)
+- [Harness notes — Part 2: Pick a taste, not a palette](https://ledring.dev/notes/harness-notes-part-2/)
 - [Harness notes — Part 1](https://ledring.dev/notes/harness-notes-part-1/)
 - [Tools](https://ledring.dev/tools/)
 
