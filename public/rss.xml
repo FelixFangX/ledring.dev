@@ -5,8 +5,15 @@
     <link>https://ledring.dev/notes/</link>
     <description>Field notes from building with agents. What survives, what breaks, what I would change.</description>
     <language>en</language>
-    <lastBuildDate>Mon, 30 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://ledring.dev/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Harness notes — Part 3: Deterministic autofix beats longer system prompts</title>
+      <link>https://ledring.dev/notes/harness-notes-part-3/</link>
+      <guid isPermaLink="true">https://ledring.dev/notes/harness-notes-part-3/</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Why pushing mechanical repairs into deterministic autofixers, choropleth binners, and one-call session health verdicts beats asking models to obey longer prose rules.</description>
+    </item>
     <item>
       <title>Harness notes — Part 2: Pick a taste, not a palette</title>
       <link>https://ledring.dev/notes/harness-notes-part-2/</link>

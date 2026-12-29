@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Harness notes — Part 3: Deterministic autofix beats longer system prompts · Felix Fang</title>
+<meta name="description" content="Why pushing mechanical repairs into deterministic autofixers, choropleth binners, and one-call session health verdicts beats asking models to obey longer prose rules.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ebe7df">
+<script>(function(){var t="light";try{t=localStorage.getItem("theme")||"light"}catch(e){}if(t!=="dark")t="light";document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==="dark"?"#131211":"#ebe7df"})()</script>
+<link rel="canonical" href="https://ledring.dev/notes/harness-notes-part-3/">
+<link rel="alternate" hreflang="en" href="https://ledring.dev/notes/harness-notes-part-3/?lang=en">
+<link rel="alternate" hreflang="zh-CN" href="https://ledring.dev/notes/harness-notes-part-3/?lang=zh">
+<link rel="alternate" hreflang="x-default" href="https://ledring.dev/notes/harness-notes-part-3/">
+<link rel="alternate" type="application/rss+xml" title="ledring.dev notes" href="/rss.xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ledring.dev/notes/harness-notes-part-3/">
+<meta property="og:title" content="Harness notes — Part 3: Deterministic autofix beats longer system prompts · Felix Fang">
+<meta property="og:description" content="Why pushing mechanical repairs into deterministic autofixers, choropleth binners, and one-call session health verdicts beats asking models to obey longer prose rules.">
+<meta property="og:image" content="https://ledring.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@ColeFangX">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='5.5' fill='none' stroke='%2323406a' stroke-width='3' stroke-dasharray='.7 .5'/></svg>">
+<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Instrument Serif";src:url(/fonts/instrument-serif-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(/fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"JetBrains Mono";font-weight:500;src:url(/fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2");font-display:swap}
+:root{
+  /* Bone paper, warm graphite ink, one ink-blue accent (LEDRING's "calm" light), chrome for highlights. */
+  --bg:#ebe7df;--ink:#1d1b18;--dim:#5b564e;--rule:#d2ccc1;--soft:#e2ddd3;--acc:#23406a;--acc-2:#3d5f8f;--chrome:#9aa3b0;--grain:.09;
+  --glow:rgba(35,64,106,.10);
+  --serif:"Instrument Serif","Songti SC","Noto Serif CJK SC","Source Han Serif SC",STSong,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC","Microsoft YaHei",monospace;
+  --pl:max(clamp(1.25rem,3.2vw,4rem),env(safe-area-inset-left));
+  --pr:max(clamp(1.25rem,3.2vw,4rem),env(safe-area-inset-right));
+  --ease:cubic-bezier(.16,.84,.24,1);--spring:cubic-bezier(.34,1.56,.64,1);
+  color-scheme:light;
+}
+:root[data-theme=dark]{--bg:#0b0b0b;--ink:#ebe5d9;--dim:#9c958a;--rule:#2a2724;--soft:#1b1a18;--acc:#8fb3e6;--acc-2:#5f86c0;--chrome:#c3cad4;--grain:.07;--glow:rgba(143,179,230,.10);color-scheme:dark}
+
+:root{--wallbg:#efe3df;--wallink:#a3241c}[data-theme=dark]{--wallbg:#170c0b;--wallink:#e5534b}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-size:clamp(15px,.66rem + .45vmin + .08vw,22px);background:var(--bg)}
+.wrap{width:min(100%,180rem);margin:0 auto;padding-left:var(--pl);padding-right:var(--pr)}
+.m{font:500 .75rem/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+:lang(zh) .m{letter-spacing:.16em}
+::selection{background:var(--acc);color:var(--bg)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:2px}
+.skip{position:absolute;left:-999px;z-index:9}.skip:focus{left:1rem;top:1rem;background:var(--bg);padding:.6rem .9rem}
+.bar{position:fixed;inset:0 0 auto;z-index:10;padding-top:env(safe-area-inset-top);pointer-events:none}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;height:4.25rem}
+.bar a,.bar button{pointer-events:auto}
+.mark{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;text-decoration:none}
+.tools{display:flex;gap:.5rem}
+.tools button{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 .8rem;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:500 .75rem/1 var(--mono);letter-spacing:.06em;cursor:pointer;transition:border-color .3s,background-color .5s}
+#theme{display:inline-flex;gap:.5rem;padding:0 .9rem 0 .7rem}
+#theme svg{transition:transform .7s var(--ease)}
+[data-theme=dark] #theme svg{transform:rotate(180deg)}
+.btn{display:inline-flex;align-items:center;gap:.9rem;min-height:52px;padding:0 1.5rem 0 1.25rem;border-radius:999px;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 88%,#fff),var(--ink));box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 10px 30px -12px var(--acc);color:var(--bg);text-decoration:none;font:500 .8125rem/1 var(--mono);letter-spacing:.06em;transition:background-color .35s,color .35s}
+.btn .led{width:2px;height:.9rem;border-radius:2px;background:var(--acc);box-shadow:0 0 .6rem var(--acc);transition:transform .4s var(--ease)}
+[data-theme=dark] .btn{background:linear-gradient(180deg,#f4efe6,#d9d2c5);color:#151413;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 -1px 0 rgba(0,0,0,.15) inset,0 0 0 1px rgba(143,179,230,.25),0 8px 24px -8px rgba(120,165,235,.45),0 24px 60px -20px rgba(120,165,235,.35)}
+[data-theme=dark] .btn .led{box-shadow:0 0 .5rem #8fb3e6,0 0 1.2rem rgba(143,179,230,.6)}
+.btn.btn-ink{position:relative;isolation:isolate;overflow:hidden;min-width:44px;background:linear-gradient(180deg,#1f1e1c 0%,#141414 55%,#0f0f0f 100%);color:#f3efe7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.25),0 10px 24px -14px rgba(0,0,0,.55);transition:transform 120ms var(--ease),box-shadow 120ms var(--ease),filter 120ms var(--ease)}
+.btn.btn-ink::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;opacity:.12;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.btn.btn-ink>span{position:relative;z-index:1}
+.btn.btn-ink .led{background:#8fb3e6;box-shadow:0 0 .5rem rgba(143,179,230,.6)}
+[data-theme=dark] .btn.btn-ink{background:linear-gradient(180deg,#232220 0%,#1c1c1a 55%,#181817 100%);color:#f3efe7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.6),0 10px 24px -14px rgba(0,0,0,.65)}
+.btn.btn-ink:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.btn.btn-ink:active,[data-theme=dark] .btn.btn-ink:active{transform:translateY(0) scale(.98);filter:brightness(.95);box-shadow:inset 0 1px 2px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.25),0 10px 24px -14px rgba(0,0,0,.55);transition-duration:100ms}
+.wl a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.35em;font:500 .75rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.wl{display:flex;gap:1.2rem}
+.links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem 2rem;margin-top:clamp(2rem,6vh,4rem);border-top:1px solid var(--rule);padding:1rem 0 max(1.4rem,env(safe-area-inset-bottom))}
+.links nav{display:flex;flex-wrap:wrap;gap:0 2rem}
+.links a,.links span{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center;color:var(--dim);text-decoration:none}
+[data-theme=dark] .tools button{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border-color:rgba(255,255,255,.1);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:1rem/1.5 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit}
+body::after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;opacity:var(--grain);mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}[data-theme=dark] body::after{mix-blend-mode:overlay}
+.bar{background:var(--bg)}.mark .tl-ring{width:22px;height:22px}.tl-ring{display:inline-block;flex:none;width:14px;height:14px;border-radius:50%;background:repeating-conic-gradient(var(--acc) 0 4deg,transparent 4deg 7.5deg);mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 0)}
+main{padding-top:calc(8rem + env(safe-area-inset-top))}.tl-intro{padding-bottom:3rem}.tl-labels{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;color:var(--dim)}.lab{margin:0}.tl-check{font-size:max(.6875rem,11px)}h1,h2{font-synthesis:none;font-weight:400;font-family:var(--serif)}h1{font-size:clamp(2.5rem,1.6rem + 3.6vw,4.5rem);line-height:1;letter-spacing:-.01em;text-wrap:balance;max-width:16ch;margin:2rem 0 1.5rem}.dim,.tl-lead{color:var(--dim)}.tl-lead{max-width:34rem;margin:0;font-size:1.0625rem}
+.tl-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1rem,2vw,2.5rem);padding:0;margin:0;list-style:none}.tl-grid>li{min-width:0;display:flex;animation:arrive 240ms var(--ease) both}.tl-grid>li:nth-child(2){animation-delay:30ms}.tl-card{position:relative;width:100%;display:flex;flex-direction:column;border:1px solid var(--rule);border-radius:10px;padding:clamp(1.25rem,2.4vw,2.5rem);background:color-mix(in srgb,var(--soft) 22%,transparent)}
+.tl-card::before,.tl-card::after{content:"";position:absolute;left:-5px;right:-5px;height:9px;pointer-events:none;--cross:color-mix(in srgb,var(--dim) 45%,transparent);background:linear-gradient(var(--cross),var(--cross)) left center/9px 1px no-repeat,linear-gradient(var(--cross),var(--cross)) 4px center/1px 9px no-repeat,linear-gradient(var(--cross),var(--cross)) right center/9px 1px no-repeat,linear-gradient(var(--cross),var(--cross)) right 4px center/1px 9px no-repeat}.tl-card::before{top:-5px}.tl-card::after{bottom:-5px}
+.tl-top{display:flex;justify-content:space-between;align-items:center;gap:.5rem;color:var(--dim);font-size:max(.6875rem,11px)}.tl-state{display:inline-flex;align-items:center;gap:.5rem;color:var(--ink);white-space:nowrap}.tl-state .tl-ring{background:var(--acc);box-shadow:0 0 0 3px var(--glow);mask:none;-webkit-mask:none;border:2px solid var(--acc);background:transparent}
+h2{font-size:2rem;line-height:1.1;margin:2rem 0 .5rem}.tl-host{font:400 .75rem/1.5 var(--mono);color:var(--dim);overflow-wrap:anywhere;margin:0}.tl-desc{margin:1.5rem 0}.tl-spec{list-style:none;padding:0;margin:0 0 2rem;color:var(--dim);font-size:max(.6875rem,11px)}.tl-spec li{border-top:1px solid var(--rule);padding:.75rem 0}.tl-actions{display:flex;align-items:center;flex-wrap:wrap;gap:1.25rem;margin-top:auto}.tl-note{color:var(--dim);font-size:max(.6875rem,11px);margin:1.75rem 0 0;max-width:48rem}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@keyframes arrive{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(min-width:56rem){.tl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:960px){body::before{content:"";position:fixed;top:0;bottom:0;left:var(--pl);right:var(--pr);border-left:1px solid var(--rule);border-right:1px solid var(--rule);pointer-events:none;z-index:-0}main,footer{position:relative}}
+@media(max-width:48rem){.bar .wrap,.bar .tools{flex-wrap:nowrap;white-space:nowrap}.bar .tools{flex-shrink:0}}
+@media(max-width:400px){.tools button{padding:0 .55rem}#theme{padding:0 .55rem;gap:.35rem}.mark{gap:.4rem}.tools{gap:.35rem}}
+@media(hover:hover) and (pointer:fine){.tl-card{transition:border-color 120ms}.tl-card:hover,.tools button:hover{border-color:var(--ink)}.btn:hover .led{transform:scaleY(1.4)}.wl a:hover,.links a:hover{color:var(--acc)}}
+@media(hover:hover) and (pointer:fine){.btn.btn-ink:hover:not(:active),[data-theme=dark] .btn.btn-ink:hover:not(:active){transform:translateY(-1px);filter:brightness(1.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.14),0 2px 4px rgba(0,0,0,.25),0 14px 28px -14px rgba(0,0,0,.6)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.btn.btn-ink:hover,.btn.btn-ink:active,[data-theme=dark] .btn.btn-ink:hover,[data-theme=dark] .btn.btn-ink:active{transform:none!important}.btn.btn-ink:hover .led{transform:none}}
+@media(prefers-contrast:more){body::after{display:none}:root{--rule:var(--dim)}}
+@media(forced-colors:active){body::after,.tl-card::before,.tl-card::after{display:none}.tl-ring,.tl-state .tl-ring{background:none;mask:none;-webkit-mask:none;border:2px solid CanvasText;box-shadow:none}.btn{border:1px solid ButtonText}.btn.btn-ink,[data-theme=dark] .btn.btn-ink{forced-color-adjust:auto;border:1px solid ButtonText;background:ButtonFace;color:ButtonText;box-shadow:none;filter:none}.btn.btn-ink::before{display:none}}
+
+h2{overflow-wrap:anywhere}.tags{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0 0 1.5rem;color:var(--dim);font:400 .75rem/1.6 var(--mono)}.tl-actions a{min-height:44px;display:inline-flex;align-items:center}.notes-list{padding:0;list-style:none}.note-row{border-top:1px solid var(--rule);padding:1.5rem 0}.note-row a{display:inline-flex;align-items:center;min-height:44px}.note-body{max-width:48rem}.wl{flex-wrap:wrap}
+.note-body{max-width:38rem;margin-inline:auto;line-height:1.75;overflow-wrap:anywhere}
+.note-body header{margin-bottom:2rem}.note-body time{color:var(--dim);font:400 .8125rem/1.5 var(--mono)}
+.note-body h1{max-width:none}.note-body h2{margin:2.5rem 0 1rem;line-height:1.2}
+.note-body p{margin:1.25rem 0}.note-body ul,.note-body ol{padding-left:1.5rem;margin:1.25rem 0}.note-body li+li{margin-top:.5rem}
+.note-body code{font:400 .85em/1.65 var(--mono);background:var(--soft);border-radius:3px;padding:.12em .3em}
+.note-body pre{margin:1.25rem 0;padding:.85rem 1rem;background:var(--soft);border:1px solid var(--rule);border-radius:6px;overflow-x:auto;font:400 .8125rem/1.65 var(--mono)}
+.note-body pre code{background:none;padding:0;border-radius:0;font:inherit}
+.note-body a{text-underline-offset:.2em;text-decoration-color:var(--acc)}
+.note-body .table-wrap{max-width:100%;overflow-x:auto;margin:1.25rem 0}
+.note-body table{width:100%;border-collapse:collapse;margin:0;font-size:.9375rem}
+.note-body th,.note-body td{border-top:1px solid var(--rule);text-align:start;vertical-align:top;padding:.7rem .85rem .7rem 0}
+.note-body th{color:var(--dim);font-weight:500}
+</style>
+<link rel="stylesheet" href="/atelier.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="mark m" href="/" aria-label="ledring.dev"><span class="tl-ring" aria-hidden="true"></span>ledring.dev</a>
+    <div class="tools">
+      <button id="theme" type="button" aria-label="Switch to dark theme"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 2.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg><span id="tlab">Dark</span></button>
+      <button id="lang" type="button" lang="zh-CN" aria-label="Switch to Chinese">中文</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap"><article class="note-body"><header><p class="lab m" data-i18n="label">Note</p><h1 data-i18n="title">Harness notes — Part 3: Deterministic autofix beats longer system prompts</h1><time datetime="2026-12-29" data-i18n="date">December 29, 2026</time></header><div>
+<p><span data-i18n="pOpen1a">At the end of </span><a href="/notes/harness-notes-part-2/" data-i18n="pOpen1b">Part 2</a><span data-i18n="pOpen1c">, I listed an open limit: neither </span><code>maptaste</code><span data-i18n="pOpen1d"> nor </span><code>dashtaste</code><span data-i18n="pOpen1e"> had a programmatic </span><code>--fix</code><span data-i18n="pOpen1f">. Both returned JSON findings and expected the coding agent to edit the config itself.</span></p>
+<p><span data-i18n="pOpen2">Watching real sessions exposed why that was still too expensive. Hand an agent fourteen findings — rainbow palette, smooth lines, point markers, truncated bar baseline, glow shadow, animation on — and ask it to patch the JSON. It spends two or three turns rewriting keys, drops a data field by accident, or invents a new hex color that fails contrast on the next pass.</span></p>
+<p><span data-i18n="pOpen3">The same pattern showed up in trace inspection. Hand an agent a raw session log and a paragraph telling it "watch for drift and loops," and it skims right past three consecutive failing shell commands.</span></p>
+<p><span data-i18n="pOpen4">When a rule is mechanical, asking a language model to obey it through longer prose is the wrong division of labor. Put the deterministic pass in code, and save the model's attention for the parts that require judgment.</span></p>
+
+<h2 data-i18n="secThesis">Draw the mechanical boundary</h2>
+<p><span data-i18n="pThesis1">Not every failure should be auto-fixed. If a dashboard has ten charts under a school that caps charts at three, no script knows which seven charts the user cares least about. If a MapLibre layer computes color from live </span><code>feature-state</code><span data-i18n="pThesis1b">, a static fixer has no business guessing its range.</span></p>
+<p><span data-i18n="pThesis2">But a large slice of visual and operational slop is purely mechanical:</span></p>
+<ul>
+<li data-i18n="mech1">Replacing default or rainbow color arrays with the active taste's WCAG-checked ramp.</li>
+<li data-i18n="mech2">Turning off smooth curves, dense point markers, gradient fills, glow shadows, and animation where the school forbids them.</li>
+<li data-i18n="mech3">Restoring truncated bar baselines to zero and normalizing choropleth cutpoints with real statistics instead of eyeballed round numbers.</li>
+<li data-i18n="mech4">Detecting repeated failing tool calls, Red Wall bypasses, and instruction drift from the session trace in one deterministic pass.</li>
+</ul>
+<p><span data-i18n="pThesis3">Across </span><code>dashtaste v0.1.0</code><span data-i18n="sep">, </span><code>maptaste v0.1.0</code><span data-i18n="pThesis3b">, and </span><code>ledring v0.2.0-beta.2</code><span data-i18n="pThesis3c">, we moved that entire mechanical layer out of prompts and into deterministic CLI commands and MCP tools.</span></p>
+
+<h2 data-i18n="secDash">1. dashtaste v0.1.0: 73.38 to 99.25 with --fix, plus Recharts</h2>
+<p><span data-i18n="pDash1a">In </span><a href="https://github.com/FelixFangX/dashtaste">dashtaste</a><span data-i18n="pDash1b"> v0.1.0, </span><code>dashtaste check --fix</code><span data-i18n="pDash1c"> (and MCP </span><code>fix_taste</code><span data-i18n="pDash1d">) rewrites safe mechanical ECharts violations in one pass and returns </span><code>{ fixed, changes, before, after }</code><span data-i18n="pDash1e">.</span></p>
+<p><span data-i18n="pDash2a">To verify it without hand-waving, we added a deterministic 10-scenario corpus eval. All 10 slop fixtures are caught (</span><code>10/10</code><span data-i18n="pDash2b">). Across the 8 autofixable scenarios, </span><code>--fix</code><span data-i18n="pDash2c"> improves </span><code>8/8</code><span data-i18n="pDash2d"> and lifts the mean score from </span><code>73.38</code><span data-i18n="pDash2e"> to </span><code>99.25</code><span data-i18n="pDash2f">, while all 9 built-in tastes pass at 100. Semantic issues — like exceeding a taste's chart cap or omitting a required story annotation — stay reported rather than silently deleted.</span></p>
+<p><span data-i18n="pDash3a">We also expanded from 6 horizontal schools to 9 named tastes by adding vertical domain packs that encode real reading jobs: </span><code>saas-exec</code><span data-i18n="pDash3b"> (financial brief with </span><code>$</code><span data-i18n="pDash3c"> axes), </span><code>ops-sre</code><span data-i18n="pDash3d"> (dark latency &amp; SLO palette with explicit threshold lines), </span><code>cn-finance</code><span data-i18n="pDash3e"> (red-up/green-down, wan/yi ticks, </span><code>¥</code><span data-i18n="pDash3f"> axes), alongside </span><code>cn-ecommerce</code><span data-i18n="pDash3g">.</span></p>
+<p><span data-i18n="pDash4a">Finally, many React teams do not use ECharts. </span><code>dashtaste check LatencyChart.tsx --taste ops-sre</code><span data-i18n="pDash4b"> and MCP </span><code>check_recharts</code><span data-i18n="pDash4c"> normalize Recharts JSX/TSX snippets and structured JSON into the same 38-rule engine with zero extra dependencies, and </span><code>--dom-only</code><span data-i18n="pDash4d"> audits rendered DOM rules on React, Tremor, Chart.js, or Tailwind pages while honestly reporting </span><code>echartsCount: 0</code><span data-i18n="pDash4e">.</span></p>
+<pre><code>npx dashtaste check dashboard.json --taste saas-exec --fix
+npx dashtaste check LatencyChart.tsx --taste ops-sre</code></pre>
+
+<h2 data-i18n="secMap">2. maptaste v0.1.0: fix_taste and choropleth math</h2>
+<p><a href="https://github.com/FelixFangX/maptaste">maptaste</a><span data-i18n="pMap1a"> v0.1.0 applies the same split to MapLibre styles. </span><code>maptaste fix</code><span data-i18n="pMap1b"> (and MCP </span><code>fix_taste</code><span data-i18n="pMap1c">) deterministically repairs safe mechanical violations — rainbow fills, oversaturated layers, low-contrast labels, missing dark metadata, over-heavy lines — while leaving data-driven expressions untouched.</span></p>
+<p><span data-i18n="pMap2a">On </span><code>test/fixtures/bad-style.json</code><span data-i18n="pMap2b">, one call lifts the score from </span><code>50/100</code><span data-i18n="pMap2c"> to </span><code>96/100</code><span data-i18n="pMap2d"> with 0 blocking errors, and the 10-scenario deterministic corpus catches </span><code>10/10</code><span data-i18n="pMap2e"> slop fixtures with all 6 plates passing at 100.</span></p>
+<p><span data-i18n="pMap3a">The second half is cartographic math that LLMs routinely fumble: choropleth binning. Ask a model to bucket skewed county income or store density data and it picks arbitrary round cutpoints that hide the distribution. </span><code>maptaste classify</code><span data-i18n="pMap3b"> and MCP </span><code>classify_choropleth</code><span data-i18n="pMap3c"> run </span><strong data-i18n="pMap3d">Fisher-Jenks natural breaks</strong><span data-i18n="pMap3e"> (</span><code>jenks</code><span data-i18n="sep">, </span><code>quantile</code><span data-i18n="pMap3f">, or </span><code>equal</code><span data-i18n="pMap3g"> across 2–9 classes), sample the chosen taste's sequential ramp, and emit ready-to-paste MapLibre </span><code>step</code><span data-i18n="pMap3h"> and null-safe </span><code>case</code><span data-i18n="pMap3i"> expressions.</span></p>
+<pre><code>npx maptaste fix style.json --taste ink-paper --out fixed.json
+npx maptaste classify values.json --method jenks --classes 5 --taste civic</code></pre>
+
+<h2 data-i18n="secLed">3. ledring v0.2.0-beta.2: one-call session health and loop detection</h2>
+<p><span data-i18n="pLed1a">Visual tools are not the only place where deterministic checks beat prose reminders. In </span><a href="https://github.com/FelixFangX/ledring">ledring</a><span data-i18n="pLed1b"> v0.2.0-beta.2, we wired the same idea into agent self-checks.</span></p>
+<p><span data-i18n="pLed2a">First, zero-argument auto-discovery: omit trace paths on the CLI or MCP and LEDRING finds the latest local session across both </span><strong data-i18n="pLed2b">Claude Code</strong><span data-i18n="pLed2c"> (</span><code>~/.claude/projects/</code><span data-i18n="pLed2d">) and </span><strong data-i18n="pLed2e">OpenAI Codex CLI</strong><span data-i18n="pLed2f"> (</span><code>~/.codex/sessions/</code><span data-i18n="pLed2g"> and </span><code>codex exec --json</code><span data-i18n="pLed2h">). For humans who just want to look at a trace without installing anything, </span><a href="https://play.ledring.dev/inspect/">play.ledring.dev/inspect/</a><span data-i18n="pLed2i"> parses Claude Code, Codex CLI, and OpenTelemetry </span><code>.jsonl</code><span data-i18n="pLed2j"> files right in the browser with zero bytes uploaded.</span></p>
+<p><span data-i18n="pLed3a">Second, </span><code>check_session_health</code><span data-i18n="pLed3b"> over stdio MCP collapses three checks into one </span><code>green</code><span data-i18n="slash"> / </span><code>amber</code><span data-i18n="slash"> / </span><code>red</code><span data-i18n="pLed3c"> verdict: rule-based drift score, Red Wall post-block behavior, and repeated-tool-call loop detection (catching, for example, </span><code>Bash(npm test)</code><span data-i18n="pLed3d"> failing three times in a row with the same signature). Instead of lecturing the model in a system prompt not to get stuck, the harness hands it a structured red light and concrete recommendations.</span></p>
+<pre><code>npx ledring@beta flowchart    # auto-discovers latest Claude Code or Codex session
+npx -y ledring@beta mcp       # exposes check_session_health (green / amber / red)</code></pre>
+
+<h2 data-i18n="secCompare">Side by side</h2>
+<div class="table-wrap"><table>
+<thead><tr><th data-i18n="thTool">Tool</th><th data-i18n="thPrim">Deterministic primitive</th><th data-i18n="thSig">Verified signal</th><th data-i18n="thRem">Left to human / Agent</th></tr></thead>
+<tbody>
+<tr><td><code>dashtaste</code> v0.1.0</td><td><code>--fix</code> / <code>fix_taste</code>, <code>check_recharts</code></td><td data-i18n="sigDash">8/8 autofix corpus: 73.38 → 99.25; 9/9 tastes pass</td><td data-i18n="remDash">Chart caps, annotations, metric choice</td></tr>
+<tr><td><code>maptaste</code> v0.1.0</td><td><code>fix_taste</code>, <code>classify_choropleth</code></td><td data-i18n="sigMap">bad-style.json: 50 → 96 (0 blocking); 10/10 slop caught</td><td data-i18n="remMap">Data-driven expressions (MT014), map story</td></tr>
+<tr><td><code>ledring</code> v0.2.0-beta.2</td><td><code>check_session_health</code>, auto-discovery</td><td data-i18n="sigLed">One-call green/amber/red: drift + Red Wall + loops</td><td data-i18n="remLed">Whether to abort, ask, or change strategy</td></tr>
+</tbody>
+</table></div>
+
+<h2 data-i18n="secLimits">Honest limits</h2>
+<p><span data-i18n="pLim1">Moving rules into deterministic tools makes the loop faster and cheaper, not omniscient.</span></p>
+<ul>
+<li><strong data-i18n="lim1t">Corpus evals do not prove live model obedience.</strong><span data-i18n="lim1b"> Both </span><code>dashtaste</code><span data-i18n="lim1c"> and </span><code>maptaste</code><span data-i18n="lim1d"> stamp </span><code>provesModelObedience: false</code><span data-i18n="lim1e"> right inside their eval JSON. Deterministic fixtures prove the checker and fixer work; they do not prove a model will call them unprompted.</span></li>
+<li><strong data-i18n="lim2t">Mechanical autofix stops at semantics.</strong><span data-i18n="lim2b"> </span><code>fix_taste</code><span data-i18n="lim2c"> will not delete your extra charts, write an executive headline, or invent an SLO threshold line. Those stay findings on purpose.</span></li>
+<li><strong data-i18n="lim3t">Unresolved stays unresolved.</strong><span data-i18n="lim3b"> </span><code>maptaste</code><span data-i18n="lim3c"> keeps </span><code>MT014</code><span data-i18n="lim3d"> visible rather than guessing runtime expressions; </span><code>dashtaste --dom-only</code><span data-i18n="lim3e"> reports </span><code>echartsCount: 0</code><span data-i18n="lim3f">; </span><code>ledring</code><span data-i18n="lim3g"> scores trace rules and truncates strings to 200 characters rather than claiming to read the model's mind.</span></li>
+</ul>
+
+<h2 data-i18n="secTake">Takeaways</h2>
+<ol>
+<li data-i18n="take1">When a rule is mechanical, ship a deterministic autofixer instead of adding another paragraph to the system prompt.</li>
+<li data-i18n="take2">Compute statistics like Fisher-Jenks breaks in code and hand the model ready-to-paste expressions.</li>
+<li data-i18n="take3">Collapse trace checks into a single health verdict with auto-discovery so agents and humans can spot loops early.</li>
+<li data-i18n="take4">Keep the boundary honest: auto-fix the mechanical layer, report the semantic layer, and label what the eval does not prove.</li>
+</ol>
+
+<h2 data-i18n="secRef">References</h2>
+<ul>
+<li><a href="/notes/harness-notes-part-1/" data-i18n="ref1">Harness notes — Part 1</a></li>
+<li><a href="/notes/harness-notes-part-2/" data-i18n="ref2">Harness notes — Part 2: Pick a taste, not a palette</a></li>
+<li><a href="https://github.com/FelixFangX/dashtaste">dashtaste v0.1.0</a><span data-i18n="ref3"> · live 9-taste &amp; Recharts studio at </span><a href="https://dashtaste.ledring.dev">dashtaste.ledring.dev</a></li>
+<li><a href="https://github.com/FelixFangX/maptaste">maptaste v0.1.0</a><span data-i18n="ref4"> · live WebGL studio at </span><a href="https://maptaste.ledring.dev">maptaste.ledring.dev</a></li>
+<li><a href="https://github.com/FelixFangX/ledring">ledring v0.2.0-beta.2</a><span data-i18n="ref5"> · zero-upload browser trace dropzone at </span><a href="https://play.ledring.dev/inspect/">play.ledring.dev/inspect/</a></li>
+</ul>
+</div><p class="wl"><a href="/notes/" data-i18n="back">← All notes</a></p></article></main><footer class="wrap"><div class="links m"><nav aria-label="Elsewhere" data-i18n-aria="else"><a href="/notes/" data-i18n="navnotes">Notes</a><a href="/tools/" data-i18n="navtools">Tools</a><a href="/projects/" data-i18n="navprojects">Projects</a><a href="/" data-i18n="home">← ledring.dev</a><a href="https://play.ledring.dev/play/" data-i18n="play">LEDRING Play ↗</a><a href="https://github.com/FelixFangX">GitHub ↗</a><a href="https://x.com/ColeFangX">X ↗</a><a href="mailto:felix@ledring.dev">felix@ledring.dev ↗</a></nav><span>© 2026 Felix Fang</span></div></footer>
+<script>
+(function(){
+var D=document,R=D.documentElement,en={},cur,dark=R.dataset.theme==='dark',tb=D.getElementById('theme'),lb=D.getElementById('lang');
+D.querySelectorAll('[data-i18n]').forEach(function(e){en[e.dataset.i18n]=e.textContent});
+D.querySelectorAll('[data-i18n-aria]').forEach(function(e){en[e.dataset.i18nAria]=e.getAttribute('aria-label')});
+var zh={"skip":"跳到正文","else":"其他链接","home":"← ledring.dev","play":"LEDRING Play ↗","navtools":"工具","navprojects":"项目","navnotes":"笔记","label":"笔记","title":"Harness 心得 - Part 3：确定性自动修复，胜过把系统提示越写越长","date":"2026年12月29日","back":"← 所有笔记","pOpen1a":"在 ","pOpen1b":"Part 2","pOpen1c":" 末尾，我留了一个没做完的边界：","pOpen1d":" 和 ","pOpen1e":" 都还没有程序化 ","pOpen1f":"。两个工具只吐 JSON 报告，指望写代码的 Agent 自己照着改配置。","pOpen2":"看了一批真实会话后，问题很明显：那样太贵了。甩给 Agent 十四条问题——彩虹色板、平滑曲线、全量圆点、截断柱基线、发光阴影、动效开着——让它自己改 JSON，它要花两三轮重写字段，顺手丢掉一个数据属性，或者现编一个下一轮过不了对比度的色值。","pOpen3":"trace 检查里也出现了一模一样的现象：把原始会话日志和一段「注意漂移和死循环」的提示词塞给 Agent，它照样直接略过连续三次报错的 shell 命令。","pOpen4":"规则一旦是机械的，靠把提示词越写越长求模型听话，就是分工错了。把确定性那一层放进代码，把模型的注意力留给真正需要判断的地方。","secThesis":"划清机械边界","pThesis1":"不是每类问题都该自动修。流派规定图表上限 3 张，看板里塞了 10 张，脚本不可能替用户决定删哪 7 张；MapLibre 图层用实时 ","pThesis1b":" 算颜色，静态修复器也不该瞎猜取值范围。","pThesis2":"但视觉与运行里的大量「坏味道」是纯机械的：","mech1":"把默认色板或彩虹数组替换成当前品味里过 WCAG 校验的色带。","mech2":"在流派禁止的地方关掉平滑曲线、密集数据点、渐变填色、发光阴影和动效。","mech3":"把被截断的柱状图基线拉回零，用真正的统计分箱算法替代拍脑袋的整数断点。","mech4":"在一次确定性扫描里从会话 trace 中抓出连续失败的工具调用死循环、Red Wall 绕过行为和指令漂移。","pThesis3":"在 ","sep":"、","pThesis3b":" 和 ","pThesis3c":" 里，我们把整块机械层从提示词里抽出来，做进了确定性 CLI 命令和 MCP 工具。","secDash":"一、dashtaste v0.1.0：--fix 把均值从 73.38 拉到 99.25，外加 Recharts","pDash1a":"在 ","pDash1b":" v0.1.0 里，","pDash1c":"（以及 MCP 工具 ","pDash1d":"）一步修掉安全的机械级 ECharts 违规项，并返回 ","pDash1e":"。","pDash2a":"为了不靠嘴说，我们补了一套 10 场景确定性语料评测：10 个坏样式样本全部抓出（","pDash2b":"）；在 8 个可自动修复场景里，","pDash2c":" 改善了 ","pDash2d":"，把均值从 ","pDash2e":" 拉到 ","pDash2f":"，全部 9 套内置品味 100 分通过。语义级问题——比如超出图表数上限或漏写叙事注释——继续保留报告，不静默删掉。","pDash3a":"我们也把 6 套通用流派扩充到 9 套命名风格，新增面向真实读图任务的垂直行业包：","pDash3b":"（带 ","pDash3c":" 币种轴的财务高管简报）、","pDash3d":"（暗底延迟与 SLO 色板配显式阈值线）、","pDash3e":"（红涨绿跌、万/亿刻度、","pDash3f":" 币种轴），与 ","pDash3g":" 并列。","pDash4a":"另外，很多 React 团队并不用 ECharts。","pDash4b":" 与 MCP ","pDash4c":" 在零额外依赖下把 Recharts JSX/TSX 片段和结构化 JSON 归一化进同一套 38 条规则引擎；","pDash4d":" 则面向 React、Tremor、Chart.js 或 Tailwind 页面检查渲染后 DOM 规则，并诚实标明 ","pDash4e":"。","secMap":"二、maptaste v0.1.0：fix_taste 与分级设色分箱","pMap1a":" v0.1.0 把同一条边界落到 MapLibre 样式上。","pMap1b":"（以及 MCP ","pMap1c":"）确定性修掉安全的机械违规——彩虹填色、过饱和图层、低对比度标注、缺失暗色元数据、过粗线宽——同时保持数据驱动表达式原封不动。","pMap2a":"在 ","pMap2b":" 上，一次调用把分数从 ","pMap2c":" 拉到 ","pMap2d":" 且零阻断错误；10 场景确定性语料抓出 ","pMap2e":" 坏样式，6 套制图版式全部 100 分通过。","pMap3a":"另一半是大模型最容易糊弄的制图数学：分级设色分箱。让模型给偏态分布的收入或门店密度划断点，它常随手填几个好看的整数，把真实分布盖住。","pMap3b":" 与 MCP ","pMap3c":" 直接跑 ","pMap3d":"Fisher-Jenks 自然断点","pMap3e":"（","pMap3f":" 或 ","pMap3g":"，2–9 级），按所选品味的顺序色带取色，直接输出可粘贴的 MapLibre ","pMap3h":" 与空值安全 ","pMap3i":" 表达式。","secLed":"三、ledring v0.2.0-beta.2：单次会话健康裁决与死循环检测","pLed1a":"确定性检查胜过口头提醒，不只发生在画图工具里。在 ","pLed1b":" v0.2.0-beta.2 里，我们把这套思路接进了 Agent 自检。","pLed2a":"首先是零参数自动发现：CLI 或 MCP 省略路径时，LEDRING 自动在本地找最新会话，同时覆盖 ","pLed2b":"Claude Code","pLed2c":"（","pLed2d":"）和 ","pLed2e":"OpenAI Codex CLI","pLed2f":"（","pLed2g":" 及 ","pLed2h":"）。如果人只想顺手看一眼 trace、不想装工具，","pLed2i":" 直接在浏览器里解析 Claude Code、Codex CLI 和 OpenTelemetry 的 ","pLed2j":" 文件，零字节上传。","pLed3a":"其次，stdio MCP 上的 ","pLed3b":" 把三项检查收成一次 ","slash":" / ","pLed3c":" 裁决：纯规则漂移分、Red Wall 拦截后行为检查，以及重复工具调用死循环检测（比如抓出同一签名的 ","pLed3d":" 连续失败三次）。与其在系统提示里唠叨模型「别陷进死循环」，不如由 harness 直接亮红灯并给出具体建议。","secCompare":"并排对照","thTool":"工具","thPrim":"确定性原语","thSig":"已验证信号","thRem":"留给人 / Agent","sigDash":"8/8 自动修复语料：73.38 → 99.25；9/9 品味通过","remDash":"图表上限、叙事注释、指标取舍","sigMap":"bad-style.json：50 → 96（零阻断）；10/10 坏样式抓出","remMap":"数据驱动表达式（MT014）、地图叙事","sigLed":"单次 green/amber/red：漂移 + Red Wall + 死循环","remLed":"决定中止、提问，还是换方案","secLimits":"诚实的边界","pLim1":"把规则下沉到确定性工具会让闭环更快更省，但不会让工具无所不知。","lim1t":"语料评测不等于证明线上模型听话。","lim1b":"","lim1c":" 和 ","lim1d":" 都在评测 JSON 里显式写着 ","lim1e":"。确定性夹具证明检查器和修复器本身靠谱，不证明模型在没人提醒时会自动调用它们。","lim2t":"机械自动修复停在语义边界前。","lim2b":"","lim2c":" 不会替你删掉多余图表、写高管标题，或者编一条 SLO 阈值线。这些刻意留在报告里。","lim3t":"未解析项继续标为未解析。","lim3b":"","lim3c":" 保留 ","lim3d":" 而不瞎猜运行时表达式；","lim3e":" 明确回报 ","lim3f":"；","lim3g":" 只按规则评 trace 并把字段截断到 200 字符，不假装读懂了模型的内心。","secTake":"小结","take1":"规则一旦是机械的，就交付确定性自动修复器，而不是往系统提示里再加一段话。","take2":"把 Fisher-Jenks 分箱这类统计计算留在代码里，把可直接粘贴的表达式交给模型。","take3":"把 trace 检查收成带自动发现的单次健康裁决，让人和 Agent 都能早点发现死循环。","take4":"守住诚实的边界：机械层自动修，语义层报出来，评测没证明的事明写出来。","secRef":"参考","ref1":"Harness 心得 - Part 1","ref2":"Harness 心得 - Part 2：选一套品味，不是换一套配色","ref3":" · 9 套风格与 Recharts 在线工作室：","ref4":" · 在线 WebGL 工作室：","ref5":" · 零上传浏览器 trace 拖放检查："};
+function tlabel(){var z=cur==='zh';D.getElementById('tlab').textContent=dark?(z?'浅色':'Light'):(z?'深色':'Dark');tb.setAttribute('aria-label',dark?(z?'切换到浅色':'Switch to light theme'):(z?'切换到深色':'Switch to dark theme'))}
+function metadata(l){var z=l==='zh';document.title=z?'Harness 心得 - Part 3：确定性自动修复，胜过把系统提示越写越长 · Felix Fang':'Harness notes — Part 3: Deterministic autofix beats longer system prompts · Felix Fang';D.querySelectorAll('meta[name="description"],meta[property="og:description"]').forEach(function(e){if(!e.dataset.en)e.dataset.en=e.content;e.content=z?'为什么把机械修复交给确定性 autofix、分级设色分箱器和单次会话健康裁决，比靠更长的提示词求模型听话更有效。':e.dataset.en});D.querySelector('meta[property="og:title"]').content=document.title}
+function set(l){cur=l;var d=l==='zh'?zh:en;D.querySelectorAll('[data-i18n]').forEach(function(e){e.textContent=d[e.dataset.i18n]});D.querySelectorAll('[data-i18n-aria]').forEach(function(e){e.setAttribute('aria-label',d[e.dataset.i18nAria])});R.lang=l==='zh'?'zh-CN':'en';metadata(l);lb.textContent=l==='zh'?'EN':'中文';lb.lang=l==='zh'?'en':'zh-CN';lb.title=l==='zh'?'切换到英文':'Switch to Chinese';lb.setAttribute('aria-label',l==='zh'?'切换到英文':'Switch to Chinese');tlabel()}
+tb.onclick=function(){dark=!dark;R.dataset.theme=dark?'dark':'light';try{localStorage.setItem('theme',R.dataset.theme)}catch(e){}D.querySelector('meta[name=theme-color]').content=dark?'#0b0b0b':'#ebe7df';tlabel()};
+lb.onclick=function(){set(cur==='zh'?'en':'zh');try{localStorage.setItem('lang',cur)}catch(e){}var u=new URL(location.href);u.searchParams.set('lang',cur);history.replaceState(null,'',u)};
+var ql=new URLSearchParams(location.search).get('lang'),sl;try{sl=localStorage.getItem('lang')}catch(e){}if(ql==='zh'||ql==='en'){try{localStorage.setItem('lang',ql)}catch(e){}}set(ql==='zh'||ql==='en'?ql:sl==='zh'||sl==='en'?sl:R.dataset.geoLang||(/^zh/i.test(navigator.language)?'zh':'en'));
+})();
+</script>
+</body></html>

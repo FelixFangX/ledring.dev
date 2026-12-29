@@ -24,17 +24,17 @@
         "MapLibre",
         "MCP",
         "Agent skill",
-        "v0.0.2",
+        "v0.1.0",
         "MIT"
       ],
-      "mcp": "maptaste-mcp",
+      "mcp": "npx -y maptaste mcp",
       "en": {
-        "pitch": "MapLibre style taste for coding agents: 6 named tastes, 15 check rules, and a loop that turns rainbow buildings into cinematic sequential blues.",
-        "forAgents": "Install `maptaste-global` or `maptaste-cn` from the repo skills. Run `maptaste check` (v0.0.2, 15 rules + `hsl()`), revise from JSON findings with rule IDs and a 0–100 score. MCP tools: `check_taste`, `validate_style`, `preview_info`."
+        "pitch": "MapLibre style taste for coding agents: 6 named tastes, 15 check rules, deterministic autofix (`fix_taste`), and Fisher-Jenks / quantile / equal choropleth binning (`classify_choropleth`).",
+        "forAgents": "Install `maptaste-global` or `maptaste-cn` from the repo skills. Run `maptaste check` / `maptaste fix` (v0.1.0) or call MCP tools: `list_tastes`, `check_taste`, `fix_taste`, `classify_choropleth`, `validate_style`, `preview_info`."
       },
       "zh": {
-        "pitch": "给写地图样式的 Agent 用的 MapLibre 品味检查：6 套命名风格、15 条检查规则，把彩虹建筑变成电影感顺序蓝。",
-        "forAgents": "从仓库 skills 安装 `maptaste-global` 或 `maptaste-cn`。跑 `maptaste check`（v0.0.2，15 条规则 + `hsl()`），根据带规则 ID 和 0–100 分的 JSON 结果改。MCP 工具：`check_taste`、`validate_style`、`preview_info`。"
+        "pitch": "给写地图样式的 Agent 用的 MapLibre 品味引擎：6 套命名风格、15 条规则、确定性自动修复（`fix_taste`），以及 Fisher-Jenks / 分位数 / 等距分级设色分箱（`classify_choropleth`）。",
+        "forAgents": "从仓库 skills 安装 `maptaste-global` 或 `maptaste-cn`。跑 `maptaste check` / `maptaste fix`（v0.1.0），或直接调 MCP 工具：`list_tastes`、`check_taste`、`fix_taste`、`classify_choropleth`、`validate_style`、`preview_info`。"
       }
     },
     {
@@ -109,17 +109,20 @@
         "TypeScript",
         "CLI",
         "ECharts",
+        "Recharts",
+        "MCP",
         "Agent skill",
-        "v0.0.8",
+        "v0.1.0",
         "MIT"
       ],
+      "mcp": "npx -y dashtaste mcp",
       "en": {
-        "pitch": "Dashboard taste as a skill + check loop: 6 named tastes and 38 rules to shape ECharts dashboards, check the result, and revise.",
-        "forAgents": "Install `dashtaste-global` or `dashtaste-cn` with `npx skills add FelixFangX/dashtaste`. Pick from 6 named tastes, run the 38-rule check (v0.0.8), and revise from JSON findings with rule IDs, fixes, and a 0–100 score. Carry local rules in `--pack-file` overlays; use `docs/cases` to narrate gallery changes."
+        "pitch": "Dashboard taste as a skill + check + autofix loop: 9 named tastes (including `saas-exec`, `ops-sre`, `cn-finance`, `cn-ecommerce`), 38 rules, deterministic `--fix` / `fix_taste`, and zero-dependency Recharts JSX/JSON auditing (`check_recharts`).",
+        "forAgents": "Install `dashtaste-global` or `dashtaste-cn` with `npx skills add FelixFangX/dashtaste`. Pick from 9 tastes, run `dashtaste check --fix` (v0.1.0), or call MCP tools `check_taste`, `fix_taste`, and `check_recharts` for structured JSON findings and mechanical fixes."
       },
       "zh": {
-        "pitch": "把仪表盘审美做成 skill + check 闭环：6 套命名风格与 38 条规则，调整 ECharts 看板、检查结果，再修改。",
-        "forAgents": "用 `npx skills add FelixFangX/dashtaste` 安装 `dashtaste-global` 或 `dashtaste-cn`。从 6 套命名风格中选择，运行 38 条规则检查（v0.0.8），根据带规则 ID、修复建议和 0–100 分的 JSON 结果继续修改。用 `--pack-file` 叠加本地规则，用 `docs/cases` 讲解画廊中的变化。"
+        "pitch": "把仪表盘审美做成 skill + check + autofix 闭环：9 套命名风格（含 `saas-exec`、`ops-sre`、`cn-finance`、`cn-ecommerce`）、38 条规则、确定性 `--fix` / `fix_taste`，以及零依赖 Recharts JSX/JSON 审查（`check_recharts`）。",
+        "forAgents": "用 `npx skills add FelixFangX/dashtaste` 安装 `dashtaste-global` 或 `dashtaste-cn`。从 9 套风格中选择，运行 `dashtaste check --fix`（v0.1.0），或直接调 MCP 工具 `check_taste`、`fix_taste` 与 `check_recharts` 获取结构化结果与确定性修复。"
       }
     },
     {
@@ -169,6 +172,11 @@
           "zh": "Play ↗"
         },
         {
+          "url": "https://play.ledring.dev/inspect/",
+          "en": "Inspect ↗",
+          "zh": "Inspect ↗"
+        },
+        {
           "url": "https://github.com/FelixFangX/ledring",
           "en": "GitHub ↗",
           "zh": "GitHub ↗"
@@ -179,16 +187,18 @@
         "pnpm monorepo",
         "Zod",
         "OpenTelemetry",
+        "MCP",
         "Cloudflare Workers",
-        "D1"
+        "v0.2.0-beta.2"
       ],
+      "mcp": "npx -y ledring@beta mcp",
       "en": {
-        "pitch": "Status lights for agents, plus a browser game where an AI builds a web page and you decide what ships.",
-        "forAgents": "It learns permission rules from your own allow/deny history, turns a subagent into an A2A Agent Card, and runs as a GitHub Action. The game runs on the same engine, and every generated page is sandboxed and checked before you see it."
+        "pitch": "Status lights for coding agents: Claude Code + OpenAI Codex CLI auto-discovery, zero-upload browser trace dropzone, unified `check_session_health` MCP verdict, plus a browser game.",
+        "forAgents": "Run `npx -y ledring@beta mcp` (v0.2.0-beta.2) and call `check_session_health` (auto-discovers the latest local Claude Code or Codex session when `paths` is omitted) for a single `green` / `amber` / `red` health verdict, plus branch-tree flowchart and Red Wall tools."
       },
       "zh": {
-        "pitch": "给 Agent 装的状态灯，外加一个浏览器小游戏：AI 现场写网页，上不上线你说了算。",
-        "forAgents": "能从你自己的允许/拒绝记录里学出权限规则，能把 Claude Code 的子 Agent 转成 A2A Agent Card，也能当 GitHub Action 跑。游戏用的是同一套引擎，AI 生成的每个页面都先进沙箱检查一遍，才会给你看。"
+        "pitch": "给写代码的 Agent 装的状态灯：自动发现 Claude Code 与 OpenAI Codex CLI 会话、零上传浏览器 trace 拖放检查、统一的 `check_session_health` MCP 健康裁决，外加浏览器小游戏。",
+        "forAgents": "运行 `npx -y ledring@beta mcp`（v0.2.0-beta.2）并调用 `check_session_health`（省略 `paths` 时自动发现最新的本地 Claude Code 或 Codex 会话），一次拿到 `green` / `amber` / `red` 健康裁决，外加分支树流程图与 Red Wall 检查工具。"
       }
     },
     {

@@ -4,11 +4,11 @@
 
 ## Projects
 
-- [maptaste](https://maptaste.ledring.dev) ([source](https://github.com/FelixFangX/maptaste)): MapLibre style taste for coding agents: 6 named tastes, 15 check rules, and a loop that turns rainbow buildings into cinematic sequential blues. Source: [GitHub](https://github.com/FelixFangX/maptaste). MCP: maptaste-mcp
+- [maptaste](https://maptaste.ledring.dev) ([source](https://github.com/FelixFangX/maptaste)): MapLibre style taste for coding agents: 6 named tastes, 15 check rules, deterministic autofix (fix_taste), and Fisher-Jenks / quantile / equal choropleth binning (classify_choropleth). Source: [GitHub](https://github.com/FelixFangX/maptaste). MCP: npx -y maptaste mcp
 - [lakeboard-converter](https://convert.ledring.dev): Turns 9 mind-map formats — Yuque Lakeboard, XMind, XMind 8, OPML, FreeMind, MindManager, iThoughts, SimpleMind, and CSV — into Markdown, so ideas stop being trapped in a picture. Source: [GitHub](https://github.com/FelixFangX/lakeboard-converter). MCP: npx -y lakeboard-converter mcp
-- [dashtaste](https://dashtaste.ledring.dev): Dashboard taste as a skill + check loop: 6 named tastes and 38 rules to shape ECharts dashboards, check the result, and revise. Source: [GitHub](https://github.com/FelixFangX/dashtaste)
+- [dashtaste](https://dashtaste.ledring.dev): Dashboard taste as a skill + check + autofix loop: 9 named tastes (including saas-exec, ops-sre, cn-finance, cn-ecommerce), 38 rules, deterministic --fix / fix_taste, and zero-dependency Recharts JSX/JSON auditing (check_recharts). Source: [GitHub](https://github.com/FelixFangX/dashtaste). MCP: npx -y dashtaste mcp
 - [Research](https://research.ledring.dev): For when you have a vague research itch. You get ranked directions backed by real papers, plus a 7-day plan. Source: [GitHub](https://github.com/FelixFangX/research-thinking-ai)
-- [LEDRING / LEDRING Play](https://play.ledring.dev/play/): Status lights for agents, plus a browser game where an AI builds a web page and you decide what ships. Source: [GitHub](https://github.com/FelixFangX/ledring)
+- [LEDRING / LEDRING Play](https://play.ledring.dev/play/): Status lights for coding agents: Claude Code + OpenAI Codex CLI auto-discovery, zero-upload browser trace dropzone, unified check_session_health MCP verdict, plus a browser game. Source: [GitHub](https://github.com/FelixFangX/ledring). MCP: npx -y ledring@beta mcp
 - [dev-work-grok-bot-skill](https://github.com/FelixFangX/dev-work-grok-bot-skill): An Agent skill that turns a chat bot into a careful dev assistant. It drafts first and asks before anything leaves the room. Source: [GitHub](https://github.com/FelixFangX/dev-work-grok-bot-skill)
 - [n8n-workflow-collection](https://github.com/FelixFangX/n8n-workflow-collection): Import-ready n8n workflows, secrets scrubbed: Lark/Feishu bot → Bitable records and PRD drafts, and social metrics. Source: [GitHub](https://github.com/FelixFangX/n8n-workflow-collection)
 - [FelixFangX · control room](https://github.com/FelixFangX/FelixFangX): My GitHub profile, rebuilt every day from real runs and evals. Source: [GitHub](https://github.com/FelixFangX/FelixFangX)
@@ -17,6 +17,7 @@
 
 - [Projects](https://ledring.dev/projects/)
 - [Notes](https://ledring.dev/notes/)
+- [Harness notes — Part 3: Deterministic autofix beats longer system prompts](https://ledring.dev/notes/harness-notes-part-3/)
 - [Harness notes — Part 2: Pick a taste, not a palette](https://ledring.dev/notes/harness-notes-part-2/)
 - [Harness notes — Part 1](https://ledring.dev/notes/harness-notes-part-1/)
 - [Tools](https://ledring.dev/tools/)
