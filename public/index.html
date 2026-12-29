@@ -603,7 +603,7 @@ var RM=matchMedia('(prefers-reduced-motion: reduce)');
 /* one shared rAF: every loop queues itself here, so the browser runs a single callback per frame */
 var _Q=[],_qs=false;function _run(t){_qs=false;var a=_Q;_Q=[];for(var i=0;i<a.length;i++)a[i](t)}function raf(f){if(_Q.indexOf(f)<0)_Q.push(f);if(!_qs){_qs=true;requestAnimationFrame(_run)}}
 var zh={craftNote:"笔记：Harness 心得 - Part 2：选一套视觉规范，而非一块色板 ↗",craftHuman:"人的判断",craftAgent:"Agent 执行",craftCare:"细节经得起细看",navprojects:"项目",navnotes:"笔记",skip:"跳到作品",role:"Agent 基础设施、界面系统与开源工具。",
-aboutL:"关于",ab1:"Felix Fang。专注 Agent 可观测性、确定性约束与界面工具链。",ab2:"标准不因执行者改变。",
+aboutL:"关于",ab1:"专注 Agent 可观测性、确定性约束与界面工具链。",ab2:"标准不因执行者改变。",
 line:"Agent 运行态轨迹审计与红墙拦截引擎，内置交互式测试沙盒。",play:"打开沙盒",
 howL:"运行机制",h1:"启动后，向 CX-417（网页生成 Agent）下发任务指令。",h2:"执行过程实时可见，模型可能在约束边界处发生偏移或绕过。",h3:"审核放行、退回重写或直接中止运行。共 7 种终态分支。",
 featL:"核心能力",f1:"将 Claude Code、Codex CLI 与 OpenTelemetry GenAI 的运行日志解析为分支树。",f2:"为每次运行计算 0–100 跑偏分，量化指令偏离程度。",f3:"提供 CLI、MCP 与 GitHub Actions；交互沙盒运行在同一套引擎之上。",f4:"内置免费试用额度，免密钥免注册，支持中英文。",
