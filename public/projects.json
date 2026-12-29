@@ -33,8 +33,8 @@
         "forAgents": "Install `maptaste-global` or `maptaste-cn` from the repo skills. Run `maptaste check` / `maptaste fix` (v0.1.0) or call MCP tools: `list_tastes`, `check_taste`, `fix_taste`, `classify_choropleth`, `validate_style`, `preview_info`."
       },
       "zh": {
-        "pitch": "给写地图样式的 Agent 用的 MapLibre 品味引擎：6 套命名风格、15 条规则、确定性自动修复（`fix_taste`），以及 Fisher-Jenks / 分位数 / 等距分级设色分箱（`classify_choropleth`）。",
-        "forAgents": "从仓库 skills 安装 `maptaste-global` 或 `maptaste-cn`。跑 `maptaste check` / `maptaste fix`（v0.1.0），或直接调 MCP 工具：`list_tastes`、`check_taste`、`fix_taste`、`classify_choropleth`、`validate_style`、`preview_info`。"
+        "pitch": "给写地图的 Agent 用的 MapLibre 风格工具：6 套命名风格、15 条规则、自动修复（`fix_taste`），以及 Fisher-Jenks / 分位数 / 等距色阶分段（`classify_choropleth`）。",
+        "forAgents": "从仓库 skills 安装 `maptaste-global` 或 `maptaste-cn`。运行 `maptaste check` / `maptaste fix`（v0.1.0），或直接调用 MCP 工具：`list_tastes`、`check_taste`、`fix_taste`、`classify_choropleth`、`validate_style`、`preview_info`。"
       }
     },
     {
@@ -74,8 +74,8 @@
         "forAgents": "Four MCP tools — `convert`, `convert_many`, and `inspect` are read-only, while `from_markdown` writes `.xmind` — returning typed structured output (sheets, node counts, a truncation flag) instead of a wall of text. Listed on Glama. npm 0.6.0."
       },
       "zh": {
-        "pitch": "把 9 种思维导图格式（语雀 Lakeboard、XMind、XMind 8、OPML、FreeMind、MindManager、iThoughts、SimpleMind、CSV）转成 Markdown，想法不用再锁在一张图里。",
-        "forAgents": "四个 MCP 工具：`convert`、`convert_many`、`inspect` 为只读，`from_markdown` 写出 `.xmind`，返回带类型的结构化结果（画布、节点数、是否截断），不是一大坨文本。已经上了 Glama。npm 0.6.0。"
+        "pitch": "把 9 种思维导图格式（语雀 Lakeboard、XMind、XMind 8、OPML、FreeMind、MindManager、iThoughts、SimpleMind、CSV）转成 Markdown，让想法不再困在一张图里。",
+        "forAgents": "四个 MCP 工具：`convert`、`convert_many`、`inspect` 为只读，`from_markdown` 写出 `.xmind`。返回带类型的结构化结果（画布、节点数、是否截断），而不是一整段无结构文本。已收录至 Glama，npm 0.6.0。"
       }
     },
     {
@@ -121,8 +121,8 @@
         "forAgents": "Install `dashtaste-global` or `dashtaste-cn` with `npx skills add FelixFangX/dashtaste`. Pick from 9 tastes, run `dashtaste check --fix` (v0.1.0), or call MCP tools `check_taste`, `fix_taste`, and `check_recharts` for structured JSON findings and mechanical fixes."
       },
       "zh": {
-        "pitch": "把仪表盘审美做成 skill + check + autofix 闭环：9 套命名风格（含 `saas-exec`、`ops-sre`、`cn-finance`、`cn-ecommerce`）、38 条规则、确定性 `--fix` / `fix_taste`，以及零依赖 Recharts JSX/JSON 审查（`check_recharts`）。",
-        "forAgents": "用 `npx skills add FelixFangX/dashtaste` 安装 `dashtaste-global` 或 `dashtaste-cn`。从 9 套风格中选择，运行 `dashtaste check --fix`（v0.1.0），或直接调 MCP 工具 `check_taste`、`fix_taste` 与 `check_recharts` 获取结构化结果与确定性修复。"
+        "pitch": "把仪表盘品味做成 skill + check + autofix 工具链：9 套命名风格（含 `saas-exec`、`ops-sre`、`cn-finance`、`cn-ecommerce`）、38 条规则、规则修复 `--fix` / `fix_taste`，以及零依赖 Recharts JSX/JSON 检查（`check_recharts`）。",
+        "forAgents": "用 `npx skills add FelixFangX/dashtaste` 安装 `dashtaste-global` 或 `dashtaste-cn`。选好风格，运行 `dashtaste check --fix`（v0.1.0），或直接调用 MCP 工具 `check_taste`、`fix_taste` 与 `check_recharts` 获取结构化报告与自动修复。"
       }
     },
     {
@@ -156,8 +156,8 @@
         "forAgents": "An MCP server with `propose_directions` and `expand`, both read-only. Each citation carries its check result, so an agent can see which ones are real."
       },
       "zh": {
-        "pitch": "有个模模糊糊的研究念头时用。给你几条排好序、有真论文撑腰的方向，外加一份 7 天计划。",
-        "forAgents": "一个 MCP 服务，提供 `propose_directions` 和 `expand` 两个只读工具。每条引用都带着核查结果，Agent 能看出哪些是真的。"
+        "pitch": "有个模糊的研究念头时用。给你几条排好序、有真实论文支撑的方向，外加一份 7 天计划。",
+        "forAgents": "一个 MCP 服务，提供 `propose_directions` 与 `expand` 两个只读工具。每条引用都附带核查状态，Agent 一眼能看出哪些真实存在。"
       }
     },
     {
@@ -197,8 +197,8 @@
         "forAgents": "Run `npx -y ledring@beta mcp` (v0.2.0-beta.2) and call `check_session_health` (auto-discovers the latest local Claude Code or Codex session when `paths` is omitted) for a single `green` / `amber` / `red` health verdict, plus branch-tree flowchart and Red Wall tools."
       },
       "zh": {
-        "pitch": "给写代码的 Agent 装的状态灯：自动发现 Claude Code 与 OpenAI Codex CLI 会话、零上传浏览器 trace 拖放检查、统一的 `check_session_health` MCP 健康裁决，外加浏览器小游戏。",
-        "forAgents": "运行 `npx -y ledring@beta mcp`（v0.2.0-beta.2）并调用 `check_session_health`（省略 `paths` 时自动发现最新的本地 Claude Code 或 Codex 会话），一次拿到 `green` / `amber` / `red` 健康裁决，外加分支树流程图与 Red Wall 检查工具。"
+        "pitch": "给写代码的 Agent 装的状态灯：自动发现 Claude Code 与 OpenAI Codex CLI 会话、浏览器本地 trace 检查、统一的 `check_session_health` MCP 会话体检，外加一个浏览器小游戏。",
+        "forAgents": "运行 `npx -y ledring@beta mcp`（v0.2.0-beta.2）并调用 `check_session_health`（省略 `paths` 时自动发现最新的本地 Claude Code 或 Codex 会话），一次拿到 `green` / `amber` / `red` 会话体检状态灯，外加分支树流程图与红墙检查工具。"
       }
     },
     {
@@ -226,8 +226,8 @@
         "forAgents": "v1.0.0 safety verification: 42/42 rule-string coverage in CI, 50/50 deterministic authority fixtures, and 12/20 on the model eval against `glm-4.7-flash` (relayed approvals, pasted tokens, and prompt injection in repo files and web pages)."
       },
       "zh": {
-        "pitch": "一个 Agent skill，把聊天机器人调教成谨慎的开发助手：先出草稿，什么东西要发出去都先问你。",
-        "forAgents": "v1.0.0 安全验证：CI 中 42/42 规则文本覆盖、50/50 确定性权限夹具测试，以及 `glm-4.7-flash` 上 12/20 的模型评测（覆盖转述授权、贴入 token 及藏在仓库文件和网页里的提示注入）。"
+        "pitch": "一个 Agent skill，把聊天机器人收束成谨慎的开发助手：先出草稿，凡是要发出去的内容都先问过你。",
+        "forAgents": "v1.0.0 安全验证：CI 中 42/42 规则文本覆盖、50/50 权限规则测试样本通过，以及 `glm-4.7-flash` 上 12/20 的模型评测（覆盖转述授权、贴入 token 及藏在仓库文件与网页里的提示注入）。"
       }
     },
     {
@@ -253,8 +253,8 @@
         "forAgents": "Every workflow comes with a manifest: input and output schema, side effects, and the exact `execute_workflow` call for n8n's MCP server. They all say \"ask first\", because each one writes data or spends quota."
       },
       "zh": {
-        "pitch": "导入就能用的 n8n 工作流，敏感信息已清理：飞书/Lark 机器人消息转成多维表格记录和 PRD 草稿，外加社媒数据追踪。",
-        "forAgents": "每个工作流都带一份 manifest：输入输出 schema、会产生什么副作用，以及调用 n8n MCP 服务时现成的 `execute_workflow` 参数。全部标了“先问人”，因为每个都会写数据或者花额度。"
+        "pitch": "导入就能用的 n8n 工作流，敏感信息已清理：飞书/Lark 机器人消息转为多维表格记录与 PRD 草稿，外加社媒数据追踪。",
+        "forAgents": "每个工作流都附带一份 manifest：输入输出 schema、副作用说明，以及调用 n8n MCP 服务时现成的 `execute_workflow` 参数。全部标了「先问人」，因为每个都会写入数据或消耗额度。"
       }
     },
     {

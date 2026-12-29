@@ -33,8 +33,16 @@ const decode = s => s.replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint
 const pages = readdirSync('public', { recursive: true }).filter(file => file.endsWith('.html')).map(file => `public/${file}`);
 for (const file of [...pages, 'templates/note.html']) {
   const html = readFileSync(file, 'utf8');
-  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-  scripts.forEach((s, i) => new vm.Script(s, { filename: `${file}:script${i}` }));
+  const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+  const scripts = [];
+  scriptTags.forEach((m, i) => {
+    if (/type=["']application\/ld\+json["']/i.test(m[1])) {
+      JSON.parse(m[2]);
+    } else {
+      new vm.Script(m[2], { filename: `${file}:script${i}` });
+      scripts.push(m[2]);
+    }
+  });
   const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
   const nodes = [...markup.matchAll(/<([\w-]+)\b([^>]*\bdata-i18n(?:-aria)?="[^"]+"[^>]*)>/g)].map(m => {
     const attrs = Object.fromEntries([...m[2].matchAll(/([\w-]+)="([^"]*)"/g)].map(a => [a[1], decode(a[2])]));
